@@ -583,10 +583,11 @@ class ZylthraApp(QMainWindow):
             <h2>Overview</h2>
             <p>Zylthra allows you to create custom synthetic datasets by defining columns, setting generation parameters, and saving configurations for reuse. The app operates in two main tabs: <b>Generator</b> for creating datasets and <b>Configurations</b> for managing saved setups.</p>
 
+            <style>a {color: white; }</style>              
             <h2>Generator Tab</h2>
             <h3>1. API Configuration</h3>
             <ul>
-                <li><b>DataLLM API Key</b>: Enter your API key from <a href="https://data.mostly.ai">data.mostly.ai</a>. Click the info button for API docs.</li>
+                <li><b>DataLLM API Key</b>: Enter your API key from <a href="https://data.mostly.ai/docs/routes#overview">https://data.mostly.ai/docs/routes#overview</a>. Click the info button for API docs.</li>
             </ul>
 
             <h3>2. Dataset Description</h3>
@@ -655,7 +656,7 @@ class ZylthraApp(QMainWindow):
             </ul>
 
             <h2>Support</h2>
-            <p>For issues or suggestions, visit <a href="https://github.com/VoxDroid">github.com/VoxDroid</a>.</p>
+            <p>For issues or suggestions, visit <a href="https://github.com/VoxDroid">github.com/VoxDroid</a> or visit the repository <a href="https://github.com/VoxDroid/Zylthra">github.com/VoxDroid/Zylthra</a>.</p>
         """)
         help_content_layout.addWidget(help_text)
 
