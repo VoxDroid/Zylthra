@@ -16,6 +16,7 @@ import re
 import qtawesome as qta
 import webbrowser
 
+
 # Dark gray/black/silver theme
 def set_dark_theme(app):
     palette = QPalette()
@@ -295,13 +296,20 @@ class RefreshConfigWorker(QObject):
         except Exception as e:
             self.error.emit(str(e))
 
+
+def resource_path(relative_path):
+    if hasattr(sys, '_MEIPASS'):
+        return os.path.join(sys._MEIPASS, relative_path)
+    else:
+        return os.path.join(os.path.dirname(__file__), relative_path)
+
 # Main application window
 class ZylthraApp(QMainWindow):  
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Zylthra") 
         self.setGeometry(100, 100, 950, 750)
-
+        self.setWindowIcon(QIcon(resource_path("zylthra.ico")))
         self.datallm = None
         self.columns = []
         self.thread = None
