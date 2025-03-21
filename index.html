@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zylthra - Synthetic Dataset Generator</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/ico/zylthra.ico">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Animate.css for animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Highlight.js for code syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github-dark.min.css">
+    <!-- index.css -->
+     <link rel="stylesheet" href="/assets/css/index.css">
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <img src="/assets/img/zylthra.png" alt="Zylthra" class="app-image">
+        <h1>Zylthra</h1>
+        <p>A cross-platform Python app built with PyQt6 to generate synthetic datasets</p>
+        <div class="d-flex flex-column align-items-center mt-2">
+            <a href="https://github.com/VoxDroid/Zylthra" target="_blank" class="btn btn-custom">
+                <i class="fab fa-github"></i> GitHub Repository
+            </a>
+            <p align="center" style="margin-top: 10px;">
+                <a href="https://ko-fi.com/O4O6LO7Q1" target="_blank">
+                    <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="ko-fi" style="border: 0; background-color: #30363d; filter: brightness(1.2); padding: 5px; border-radius: 5px;">
+                </a>
+            </p>
+        </div>
+    </header>
+
+    <!-- Overview Section -->
+    <section class="bg-light-section">
+        <div class="container">
+            <h2 class="text-center">Overview</h2>
+            <p class="lead text-center">Zylthra is a powerful Python-based desktop application built with PyQt6, designed to generate synthetic datasets using the DataLLM API from <a href="https://data.mostly.ai" target="_blank">data.mostly.ai</a>. This tool enables users to create custom datasets by defining columns, configuring generation parameters, and saving setups for reuse, all within a sleek, dark-themed interface.</p>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="bg-dark-section text-white">
+        <div class="container">
+            <h2 class="text-center">Features</h2>
+            <div class="row features-row">
+                <div class="col-md-4">
+                    <div class="card h-100 text-center p-4">
+                        <i class="fas fa-table"></i>
+                        <div class="card-body">
+                            <h5 class="card-title">Synthetic Data</h5>
+                            <p class="card-text">Generate datasets with custom columns using DataLLM’s AI.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center p-4">
+                        <i class="fas fa-cogs"></i>
+                        <div class="card-body">
+                            <h5 class="card-title">Advanced Settings</h5>
+                            <p class="card-text">Adjust temperature, models, and iterations for precision.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center p-4">
+                        <i class="fas fa-save"></i>
+                        <div class="card-body">
+                            <h5 class="card-title">Config Management</h5>
+                            <p class="card-text">Save and load dataset configurations effortlessly.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row features-row">
+                <div class="col-md-4">
+                    <div class="card h-100 text-center p-4">
+                        <i class="fas fa-desktop"></i>
+                        <div class="card-body">
+                            <h5 class="card-title">Cross-Platform</h5>
+                            <p class="card-text">Runs on Windows, macOS, and Linux with a modern UI.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center p-4">
+                        <i class="fas fa-file-csv"></i>
+                        <div class="card-body">
+                            <h5 class="card-title">Output Control</h5>
+                            <p class="card-text">Customize filenames, timestamps, and save locations.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center p-4">
+                        <i class="fas fa-question-circle"></i>
+                        <div class="card-body">
+                            <h5 class="card-title">In-App Help</h5>
+                            <p class="card-text">Access detailed documentation within the app.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Installation Section -->
+    <section class="bg-light-section">
+        <div class="container">
+            <h2 class="text-center">Installation</h2>
+            <div class="accordion" id="installationAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            <i class="fas fa-code me-2"></i> Running the Python Source (All Platforms)
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#installationAccordion">
+                        <div class="accordion-body">
+                            <ol>
+                                <li>Ensure you have <strong>Python 3.9+</strong> installed on your system (Windows, macOS, Linux).</li>
+                                <li>Clone this repository:<br><pre><code class="language-bash">git clone https://github.com/VoxDroid/Zylthra.git
+cd Zylthra</code></pre></li>
+                                <li>Install the required dependencies (see <a href="#dependencies">Dependencies</a> below):<br><pre><code class="bash">pip install -r requirements.txt</code></pre></li>
+                                <li>Run the application:<br><pre><code class="bash">python zylthra.py</code></pre></li>
+                                <p><em>Note</em>: An internet connection and a valid DataLLM API key are required.</p>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Usage Section -->
+    <section class="bg-dark-section text-white">
+        <div class="container">
+            <h2 class="text-center">Usage</h2>
+            <p class="lead text-center">Zylthra features three tabs: <strong>Generator</strong>, <strong>Configurations</strong>, and <strong>Help</strong>. The Generator tab creates datasets, Configurations manages saved setups, and Help provides a full manual.</p>
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <h4><i class="fas fa-play"></i> Getting Started</h4>
+                    <ul>
+                        <li>Obtain a DataLLM API key from <a href="https://data.mostly.ai" target="_blank">data.mostly.ai</a>.</li>
+                        <li>A <code>voxgen</code> directory is created for configs and outputs.</li>
+                        <li>Check the Help tab for detailed guidance.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h4><i class="fas fa-table"></i> Generator Tab</h4>
+                    <ol>
+                        <li>Enter your API key and dataset description.</li>
+                        <li>Add columns with names, prompts, and types.</li>
+                        <li>Set rows, advanced options, and output settings.</li>
+                        <li>Click "Generate Dataset" to start.</li>
+                    </ol>
+                </div>
+                <div class="col-md-6">
+                    <h4><i class="fas fa-save"></i> Configurations Tab</h4>
+                    <ol>
+                        <li>View saved configs in a list.</li>
+                        <li>Load or delete configs with buttons or double-click.</li>
+                    </ol>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h4><i class="fas fa-question-circle"></i> Help Tab</h4>
+                    <p>Access a comprehensive guide within the app.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screenshots Section -->
+    <section class="bg-light-section">
+        <div class="container">
+            <h2 class="text-center">Screenshots</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-4 mb-3">
+                    <img src="/assets/preview/z_gen.png" alt="Generator Tab" class="img-fluid screenshot-img" onclick="showImageOverlay('/assets/preview/z_gen.png')">
+                    <p class="text-center mt-2"><strong>Generator Tab</strong></p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <img src="/assets/preview/z_con.png" alt="Configurations Tab" class="img-fluid screenshot-img" onclick="showImageOverlay('/assets/preview/z_con.png')">
+                    <p class="text-center mt-2"><strong>Configurations Tab</strong></p>
+                </div>
+            </div>
+            <!-- Floating Image Overlay -->
+            <div class="image-overlay" id="imageOverlay">
+                <button class="close-btn" id="closeOverlayBtn"><i class="fas fa-times"></i></button>
+                <img id="overlayImage" src="" alt="Screenshot">
+            </div>
+        </div>
+    </section>
+
+    <!-- Releases & Support Section -->
+    <section class="bg-dark-section text-white">
+        <div class="container">
+            <h2 class="text-center">Releases & Support</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <h4><i class="fas fa-download"></i> Releases</h4>
+                    <p>Check the <a href="https://github.com/VoxDroid/Zylthra/releases" target="_blank">Releases section</a> for updates and notes. Zylthra is currently distributed as Python source code.</p>
+                </div>
+                <div class="col-md-6">
+                    <h4><i class="fas fa-heart"></i> Support</h4>
+                    <p>
+                        Support this project via:
+                        <ul>
+                            <li><a href="https://ko-fi.com/izeno" target="_blank">Ko-fi</a>: Buy me a coffee!</li>
+                            <li><a href="https://github.com/VoxDroid/Zylthra/issues" target="_blank">GitHub Issues</a>: Report bugs or suggest features.</li>
+                            <li><a href="https://github.com/VoxDroid/Zylthra/discussions" target="_blank">Discussions</a>: Join the community.</li>
+                        </ul>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contributing & License Section -->
+    <section class="bg-light-section">
+        <div class="container">
+            <h2 class="text-center">Contributing & License</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <h4><i class="fas fa-code-branch"></i> Contributing</h4>
+                    <p>Zylthra is open-source! To contribute:
+                        <ol>
+                            <li>Fork: <a href="https://github.com/VoxDroid/Zylthra" target="_blank">https://github.com/VoxDroid/Zylthra</a>.</li>
+                            <li>Create a branch for your changes.</li>
+                            <li>Submit a pull request.</li>
+                            <li>Test thoroughly.</li>
+                        </ol>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <h4><i class="fas fa-balance-scale"></i> License</h4>
+                    <p>Licensed under the <a href="https://github.com/VoxDroid/Zylthra/blob/main/LICENSE" target="_blank">MIT License</a>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dependencies Section -->
+    <section class="bg-dark-section text-white">
+        <div class="container">
+            <h2 class="text-center">Dependencies</h2>
+            <p class="text-center">Install these Python packages:</p>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">PyQt6 (for the GUI)</li>
+                <li class="list-group-item">pandas (for data handling)</li>
+                <li class="list-group-item">datallm (for data generation)</li>
+                <li class="list-group-item">qtawesome (for icons)</li>
+            </ul>
+            <p class="text-center mt-3">Run <code>pip install -r requirements.txt</code>.</p>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer>
+        <p>Developed by <a href="https://github.com/VoxDroid" target="_blank">VoxDroid</a> | <a href="https://ko-fi.com/izeno" target="_blank">Support on Ko-fi</a></p>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" title="Back to Top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script src="assets/js/index.js"></script>
+</body>
+</html>
