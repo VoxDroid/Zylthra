@@ -15,7 +15,30 @@ from datallm import DataLLM
 import re
 import qtawesome as qta
 import webbrowser
+import requests
+from packaging import version  
 
+CURRENT_VERSION = "2.0.0"  
+GITHUB_REPO = "VoxDroid/Zylthra"  
+
+class VersionChecker(QThread):
+    update_available = pyqtSignal(str, str)  
+    error_occurred = pyqtSignal(str) 
+
+    def run(self):
+        try:
+            url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+            response = requests.get(url, timeout=5)
+            response.raise_for_status()
+            data = response.json()
+            latest_version = data["tag_name"].lstrip("v")
+            release_url = data["html_url"]
+            if version.parse(latest_version) > version.parse(CURRENT_VERSION):
+                self.update_available.emit(latest_version, release_url)
+        except requests.exceptions.ConnectionError:
+            self.error_occurred.emit("No internet connection. Update check failed.")
+        except requests.exceptions.RequestException as e:
+            self.error_occurred.emit(f"Failed to check for updates: {str(e)}")
 
 # Dark gray/black/silver theme
 def set_dark_theme(app):
@@ -313,19 +336,127 @@ class ZylthraApp(QMainWindow):
         self.datallm = None
         self.columns = []
         self.thread = None
+        self.version_thread = None
         self.worker = None
         self.db_path = os.path.join(os.getcwd(), "voxgen", "database.db")
         self.default_output_dir = os.path.join(os.getcwd(), "voxgen", "Generated")
         self.ensure_directory_and_db()
         self.init_ui()
+        if self.auto_update_check.isChecked():
+            self.check_for_updates()
+
+    def load_settings(self):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.execute("SELECT auto_check_updates FROM settings WHERE id = 1")
+            result = cursor.fetchone()
+            return result[0] if result else 1
+    
+    def check_for_updates(self):
+        if self.version_thread and self.version_thread.isRunning():
+            return
+        self.status_label.setText("Status: Checking for updates...")
+        self.version_thread = QThread()
+        self.version_checker = VersionChecker()
+        self.version_checker.moveToThread(self.version_thread)
+        self.thread.started.connect(self.version_checker.run)
+        self.version_checker.update_available.connect(self.show_update_notification)
+        self.version_checker.error_occurred.connect(self.show_error_notification)
+        self.version_thread.finished.connect(self.cleanup_version_thread)
+        self.version_thread.start()
+
+    def cleanup_version_thread(self):
+        if self.version_thread:
+            self.version_thread.quit()
+            self.version_thread.wait()
+            self.version_thread = None
+            self.version_checker = None
+
+    def show_update_notification(self, new_version, url):
+        msg = QMessageBox(self)
+        msg.setWindowTitle("Update Available")
+        msg.setText(f"A new version ({new_version}) is available!")
+        msg.setInformativeText(f"Current version: {CURRENT_VERSION}\nVisit {url} to download.")
+        msg.setStandardButtons(QMessageBox.StandardButton.Ok | QMessageBox.StandardButton.Ignore)
+        msg.setDefaultButton(QMessageBox.StandardButton.Ok)
+        msg.setStyleSheet("""
+            QMessageBox { 
+                background-color: #282828; 
+                border: 1px solid #646496; 
+            }
+            QMessageBox QLabel { 
+                color: #C8C8C8; 
+            }
+            QPushButton { 
+                background-color: #646496; 
+                color: #C8C8C8; 
+                border: none; 
+                padding: 5px 15px; 
+            }
+            QPushButton:hover { 
+                background-color: #7878A0; 
+            }
+            QPushButton:pressed { 
+                background-color: #505078; 
+            }
+        """)
+        reply = msg.exec()
+        if reply == QMessageBox.StandardButton.Ok:
+            webbrowser.open(url)
+        self.status_label.setText("Status: Idle")
+        self.cleanup_version_thread()
+
+    def show_error_notification(self, error_message):
+        msg = QMessageBox(self)
+        msg.setWindowTitle("Update Check Failed")
+        msg.setText("Unable to check for updates.")
+        msg.setInformativeText(error_message)
+        msg.setStandardButtons(QMessageBox.StandardButton.Ok)
+        msg.setStyleSheet("""
+            QMessageBox { 
+                background-color: #282828; 
+                border: 1px solid #646496; 
+            }
+            QMessageBox QLabel { 
+                color: #C8C8C8; 
+            }
+            QPushButton { 
+                background-color: #646496; 
+                color: #C8C8C8; 
+                border: none; 
+                padding: 5px 15px; 
+            }
+            QPushButton:hover { 
+                background-color: #7878A0; 
+            }
+            QPushButton:pressed { 
+                background-color: #505078; 
+            }
+        """)
+        msg.exec()
+        self.status_label.setText("Status: Idle")
+        self.cleanup_version_thread()
 
     def ensure_directory_and_db(self):
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         os.makedirs(self.default_output_dir, exist_ok=True)
-        if not os.path.exists(self.db_path):
-            with sqlite3.connect(self.db_path) as conn:
-                conn.execute("CREATE TABLE IF NOT EXISTS configurations (name TEXT PRIMARY KEY, config TEXT NOT NULL)")
-
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS configurations (name TEXT PRIMARY KEY, config TEXT NOT NULL)")
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS settings (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    auto_check_updates INTEGER NOT NULL DEFAULT 1
+                )
+            """)
+            conn.execute("INSERT OR IGNORE INTO settings (id) VALUES (1)")
+    
+    def load_settings(self):
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.execute("SELECT auto_check_updates FROM settings WHERE id = 1")
+            result = cursor.fetchone()
+            if result is not None:
+                return {"auto_check_updates": bool(result[0])}
+            return {"auto_check_updates": True}
+    
     def init_ui(self):
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
@@ -568,6 +699,33 @@ class ZylthraApp(QMainWindow):
         config_btn_layout.addWidget(self.delete_config_btn)
         config_layout.addLayout(config_btn_layout)
 
+        # Settings Tab
+        settings_widget = QWidget()
+        settings_layout = QVBoxLayout(settings_widget)
+        tabs.addTab(settings_widget, "Settings")
+
+        settings_group = self.create_group("Application Settings")
+        settings_group_layout = QVBoxLayout()
+        
+        # Auto Check Updates Setting
+        update_layout = QHBoxLayout()
+        update_label = QLabel("Auto Check for Updates:")
+        self.auto_update_check = QCheckBox()
+        settings = self.load_settings()
+        self.auto_update_check.setChecked(settings["auto_check_updates"])  # Load from DB
+        self.auto_update_check.setStyleSheet("QCheckBox::indicator { width: 16px; height: 16px; }"
+                                            "QCheckBox::indicator:unchecked { background: #404040; border: 1px solid #646496; }"
+                                            "QCheckBox::indicator:checked { background: #646496; border: 1px solid #7878A0; }")
+        self.auto_update_check.stateChanged.connect(self.save_settings)
+        update_layout.addWidget(update_label)
+        update_layout.addWidget(self.auto_update_check)
+        update_layout.addStretch()
+        settings_group_layout.addLayout(update_layout)
+
+        settings_group.setLayout(settings_group_layout)
+        settings_layout.addWidget(settings_group)
+        settings_layout.addStretch()
+
         # Help Tab
         help_widget = QWidget()
         help_layout = QVBoxLayout(help_widget)
@@ -674,7 +832,7 @@ class ZylthraApp(QMainWindow):
         self.status_label.setStyleSheet("color: #C8C8C8;")
         footer_layout.addWidget(self.status_label)
         footer_layout.addStretch()
-        developed_by_label = QLabel("Developed by VoxDroid: <a href='https://github.com/VoxDroid' style='color: #646496;'>github.com/VoxDroid</a>")
+        developed_by_label = QLabel(f"Developed by VoxDroid: <a href='https://github.com/VoxDroid' style='color: #646496;'>github.com/VoxDroid</a> | Version: {CURRENT_VERSION}")
         developed_by_label.setOpenExternalLinks(True)
         developed_by_label.setStyleSheet("color: #C8C8C8;")
         footer_layout.addWidget(developed_by_label)
@@ -1096,7 +1254,12 @@ class ZylthraApp(QMainWindow):
         self.cleanup_thread()
         self.status_label.setText("Status: Idle")
         QMessageBox.critical(self, "Error", f"Failed to refresh configuration list: {error_msg}")
-
+        
+    def save_settings(self):
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("UPDATE settings SET auto_check_updates = ? WHERE id = 1",
+                         (1 if self.auto_update_check.isChecked() else 0,))
+            
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     set_dark_theme(app)
