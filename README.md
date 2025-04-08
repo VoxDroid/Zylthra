@@ -33,7 +33,7 @@
     <img src="https://img.shields.io/github/v/release/VoxDroid/Zylthra?label=Latest%20Release" alt="Latest Release">
   </a>
   <a href="https://github.com/VoxDroid/Zylthra/releases">
-    <img src="https://img.shields.io/badge/version-v2.0.0-brightgreen" alt="Version">
+    <img src="https://img.shields.io/badge/version-v2.1.0-brightgreen" alt="Version">
   </a>
 </div>
 

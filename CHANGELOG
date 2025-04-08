@@ -1,0 +1,8 @@
+# Zylthra Release Notes
+
+## 2.1.0 (08 Apr 2025)
+
+* Initial release
+- Revamp Directory Support for different Platforms
+- Briefcase integration
+- Pre-compiled binaries for Windows, MacOS, and Linux

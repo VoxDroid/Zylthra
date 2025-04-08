@@ -17,8 +17,9 @@ import qtawesome as qta
 import webbrowser
 import requests
 from packaging import version  
+import platform
 
-CURRENT_VERSION = "2.0.0"  
+CURRENT_VERSION = "2.1.0"  
 GITHUB_REPO = "VoxDroid/Zylthra"  
 
 class VersionChecker(QThread):
@@ -330,16 +331,45 @@ def resource_path(relative_path):
 class ZylthraApp(QMainWindow):  
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Zylthra") 
+        self.setWindowTitle("Zylthra")
         self.setGeometry(100, 100, 950, 750)
-        self.setWindowIcon(QIcon(resource_path("zylthra.ico")))
+        self.setWindowIcon(QIcon(resource_path("resources/zylthra.ico")))
         self.datallm = None
         self.columns = []
         self.thread = None
         self.version_thread = None
         self.worker = None
-        self.db_path = os.path.join(os.getcwd(), "voxgen", "database.db")
-        self.default_output_dir = os.path.join(os.getcwd(), "voxgen", "Generated")
+        
+        # Set default output directory based on OS
+        system = platform.system()
+        app_name = "Zylthra"
+        if system == "Windows":
+            # Use AppData\Roaming on Windows
+            base_dir = os.getenv("APPDATA")  # Typically C:\Users\<Username>\AppData\Roaming
+            self.default_output_dir = os.path.join(base_dir, app_name, "Generated")
+        elif system == "Darwin":  # macOS
+            # Use ~/Library/Application Support on macOS
+            base_dir = os.path.expanduser("~/Library/Application Support")
+            self.default_output_dir = os.path.join(base_dir, app_name, "Generated")
+        elif system == "Linux":
+            # Use ~/.config on Linux
+            base_dir = os.path.expanduser("~/.config")
+            self.default_output_dir = os.path.join(base_dir, app_name, "Generated")
+        else:
+            # Fallback for other OSes (unlikely, but safe)
+            base_dir = os.path.expanduser("~")
+            self.default_output_dir = os.path.join(base_dir, app_name, "Generated")
+
+        # Set database path (also move to OS-specific location)
+        if system == "Windows":
+            self.db_path = os.path.join(os.getenv("APPDATA"), app_name, "database.db")
+        elif system == "Darwin":
+            self.db_path = os.path.join(os.path.expanduser("~/Library/Application Support"), app_name, "database.db")
+        elif system == "Linux":
+            self.db_path = os.path.join(os.path.expanduser("~/.config"), app_name, "database.db")
+        else:
+            self.db_path = os.path.join(os.path.expanduser("~"), app_name, "database.db")
+
         self.ensure_directory_and_db()
         self.init_ui()
         if self.auto_update_check.isChecked():
@@ -437,8 +467,11 @@ class ZylthraApp(QMainWindow):
         self.cleanup_version_thread()
 
     def ensure_directory_and_db(self):
+        # Ensure the directories exist
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         os.makedirs(self.default_output_dir, exist_ok=True)
+        
+        # Rest of the method remains unchanged
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("CREATE TABLE IF NOT EXISTS configurations (name TEXT PRIMARY KEY, config TEXT NOT NULL)")
             conn.execute("""
@@ -1259,10 +1292,13 @@ class ZylthraApp(QMainWindow):
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("UPDATE settings SET auto_check_updates = ? WHERE id = 1",
                          (1 if self.auto_update_check.isChecked() else 0,))
-            
-if __name__ == "__main__":
+           
+def main():
     app = QApplication(sys.argv)
     set_dark_theme(app)
     window = ZylthraApp()
     window.show()
     sys.exit(app.exec())
+            
+if __name__ == "__main__":
+    main()
