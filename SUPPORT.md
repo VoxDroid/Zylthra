@@ -5,7 +5,7 @@ Thank you for using Zylthra! This page provides resources for getting help, repo
 ## Getting Help
 
 ### In-App Help Tab
-The Help tab in Zylthra contains a comprehensive userzyw manual with detailed guides, examples, and troubleshooting tips. Navigate to the Help tab in the app to access this information.
+The Help tab in Zylthra contains a comprehensive user manual with detailed guides, examples, and troubleshooting tips. Navigate to the Help tab in the app to access this information.
 
 ### GitHub Discussions
 Engage with the community on the [Discussions tab](https://github.com/VoxDroid/Zylthra/discussions) to ask questions, share ideas, or seek help from other users and maintainers.

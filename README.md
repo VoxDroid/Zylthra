@@ -1,4 +1,4 @@
-<h1 align="center">Zylthra</h1>
+# Zylthra
 
 <div align="center">
   <img src="assets/img/zylthra.png" alt="Zylthra" width="600"/>
@@ -61,6 +61,8 @@ Welcome to **Zylthra**, a powerful Python-based desktop application built with P
 - [Releases](#releases)
 - [Support](#support)
 - [Contributing](#contributing)
+- [Security](#security)
+- [Code of Conduct](#code-of-conduct)
 - [License](#license)
 - [Dependencies](#dependencies)
 
@@ -143,7 +145,6 @@ Upon launching Zylthra, you’ll see a tabbed interface with three sections: **G
 - **How to Use**: Navigate to the Help tab for a detailed guide, including setup instructions, usage tips, and support links.
 
 ## Screenshots
-
 Here are previews of the main tabs in Zylthra:
 
 <table align="center">
@@ -166,19 +167,20 @@ Here are previews of the main tabs in Zylthra:
 - Currently, Zylthra is distributed as Python source code.
 
 ## Support
-If you enjoy this project or want to support its development, consider these options:
-
-- **Ko-fi**: Buy me a coffee to fuel further development! Visit: [https://ko-fi.com/izeno](https://ko-fi.com/izeno).
-- **GitHub Issues**: Report bugs or suggest features on the [Issues page](https://github.com/VoxDroid/Zylthra/issues).
-- **Discussions**: Engage with the community on the [Discussions tab](https://github.com/VoxDroid/Zylthra/discussions) for support and ideas.
+For detailed support options, see the [Support page](SUPPORT.md). You can:
+- Access the in-app Help tab for a user manual.
+- Engage with the community on the [Discussions tab](https://github.com/VoxDroid/Zylthra/discussions).
+- Report bugs or suggest features on the [Issues page](https://github.com/VoxDroid/Zylthra/issues).
+- Contact maintainers at [izeno.contact@gmail.com](mailto:izeno.contact@gmail.com).
 
 ## Contributing
-Zylthra is open-source, and contributions are welcome! Here’s how to get involved:
-1. Fork the repository: [https://github.com/VoxDroid/Zylthra](https://github.com/VoxDroid/Zylthra).
-2. Create a branch for your feature or fix.
-3. Submit a pull request with a clear description of your changes.
-4. Adhere to coding standards (to be detailed in a future `CONTRIBUTING.md`).
-5. Test your changes thoroughly before submission.
+Contributions are welcome! To get involved, follow the [Contributing Guidelines](CONTRIBUTING.md). Submit pull requests, report bugs, or suggest features while adhering to our [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Security
+If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) by reporting it to [izeno.contact@gmail.com](mailto:izeno.contact@gmail.com) or opening a private issue labeled "Security Violation."
+
+## Code of Conduct
+We are committed to fostering a welcoming community. Please review our [Code of Conduct](CODE_OF_CONDUCT.md) to understand the expected behavior for all contributors and users.
 
 ## License
 This project is licensed under the [MIT License](LICENSE). Use, modify, and distribute it freely per the license terms.

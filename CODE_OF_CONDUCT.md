@@ -4,7 +4,7 @@
 
 We, as contributors and maintainers of the Zylthra project, pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, gender identity and expression, level of experience, nationality, personal appearance, race, religion, or sexual identity and orientation.
 
-We are committed to fostering an open and welcoming environment where all participants can collaborate constructively to improve Zylthra, a tool for downloading content from Kemono.su.
+We are committed to fostering an open and welcoming environment where all participants can collaborate constructively to improve Zylthra, a tool for generating synthetic datasets using the DataLLM API.
 
 ## Our Standards
 
@@ -22,13 +22,13 @@ Examples of unacceptable behavior include:
 - Trolling, insulting or derogatory comments, and personal or political attacks.
 - Public or private harassment.
 - Publishing others' private information, such as physical or email addresses, without their explicit permission ("doxing").
-- Engaging in or promoting illegal activities, including the unauthorized distribution of copyrighted material.
-- Using Zylthra to download or distribute content in violation of copyright laws or the terms of service of platforms like Patreon, Pixiv Fanbox, or Gumroad.
+- Engaging in or promoting illegal activities, including the unauthorized use of proprietary data.
+- Using Zylthra to generate or distribute datasets in violation of [data.mostly.ai](https://data.mostly.ai) terms of service.
 - Sharing unverified links or promotional content, as outlined in our [Contributing Guidelines](CONTRIBUTING.md).
 - Publicly disclosing security vulnerabilities without coordination, as outlined in our [Security Policy](SECURITY.md).
 - Other conduct which could reasonably be considered inappropriate in a professional setting.
 
-Given that Zylthra interacts with content from Kemono.su, we expect all participants to respect the intellectual property rights of creators and adhere to ethical standards when using the tool. Misuse of the tool to harm creators or violate their rights will not be tolerated.
+Given that Zylthra interacts with the DataLLM API, we expect all participants to respect the terms of service of [data.mostly.ai](https://data.mostly.ai) and adhere to ethical standards when using the tool. Misuse of the tool to harm data providers or violate their rights will not be tolerated.
 
 ## Scope
 

@@ -2,12 +2,12 @@
 
 ## Supported Versions
 
-Zylthra is actively maintained, and security updates are provided for the latest release (currently v3.0.0 and above). We recommend using the most recent version to ensure you have the latest security fixes.
+Zylthra is actively maintained, and security updates are provided for the latest release (currently v2.1.0). We recommend using the most recent version to ensure you have the latest security fixes.
 
 | Version   | Supported          |
 |-----------|--------------------|
-| v2.0.0+   | ✅                 |
-| < v2.0.0  | ❌ (Please upgrade)|
+| v2.1.0    | ✅                 |
+| < v2.1.0  | ❌ (Please upgrade)|
 
 ## Reporting a Vulnerability
 
@@ -31,16 +31,16 @@ If you discover a security vulnerability in Zylthra, we encourage responsible di
 
 ### Guidelines
 - **Responsible Disclosure**: Do not publicly share details of the vulnerability until we have addressed it.
-- **No Exploitation**: Avoid exploiting vulnerabilities in ways that harm users, creators, or the project (e.g., unauthorized data access or disruption).
-- **Ethical Use**: Respect the intellectual property rights of creators and adhere to the terms of service of Kemono.su and related platforms (e.g., Patreon, Pixiv Fanbox), as outlined in our [README](README.md).
+- **No Exploitation**: Avoid exploiting vulnerabilities in ways that harm users or the project (e.g., unauthorized data access or disruption).
+- **Ethical Use**: Use Zylthra in compliance with the terms of service of [data.mostly.ai](https://data.mostly.ai) and respect the intellectual property rights of dataset creators, as outlined in our [README](README.md).
 - **Follow Community Standards**: Adhere to our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md). Do not include unverified links or promotional content in reports, as they will be considered spam and may lead to restrictions.
 
 ## Security Best Practices
-To use Zylthra securely:
+To use Zylbigintthra securely:
 - Always use the latest version (check [Releases](https://github.com/VoxDroid/Zylthra/releases)).
 - Keep your Python environment (3.9+) and dependencies (`requirements.txt`) up to date.
-- Run Zylthra in a secure environment, avoiding untrusted networks or exposed credentials.
-- Comply with the ethical use guidelines in our [README](README.md) to respect creators’ rights and avoid legal risks.
+- Run Zylthra in a secure environment, avoiding untrusted networks or exposed API keys.
+- Comply with the ethical use guidelines in our [README](README.md) to respect data.mostly.ai’s terms and avoid legal risks.
 
 ## Contact
 For security-related questions or follow-ups, email [izeno.contact@gmail.com](mailto:izeno.contact@gmail.com) or open a private issue labeled "Security Violation."

@@ -1,6 +1,6 @@
 # Contributing to Zylthra
 
-Thank you for your interest in contributing to Zylthra! We welcome contributions from the community to help improve this tool for downloading content from Kemono.su. Whether you’re fixing bugs, adding features, or improving documentation, your efforts are greatly appreciated.
+Thank you for your interest in contributing to Zylthra! We welcome contributions from the community to help improve this tool for generating synthetic datasets using the DataLLM API. Whether you’re fixing bugs, adding features, or improving documentation, your efforts are greatly appreciated.
 
 ## Table of Contents
 - [Community Guidelines](#community-guidelines)
@@ -22,7 +22,7 @@ Thank you for your interest in contributing to Zylthra! We welcome contributions
 To maintain a safe and productive environment, please adhere to the following rules:
 - **No Spam or Unverified Links**: Do not post links to unverified or external tools, as they may pose security risks. Such actions will be considered spam and may lead to removal of comments, temporary or permanent bans, or reporting to GitHub.
 - **Provide Constructive Feedback**: When reporting issues, include detailed information, reproducible steps, or code samples. Avoid vague or promotional content.
-- **Respect Intellectual Property**: Contributions must comply with intellectual property laws and the terms of service of Kemono.su, as outlined in our [README](README.md).
+- **Respect Intellectual Property**: Contributions must comply with the terms of service of [data.mostly.ai](https://data.mostly.ai), as outlined in our [README](README.md).
 - **Respect the Community**: Be respectful in all interactions.
 
 Violations of these guidelines may result in warnings, removal of comments, temporary or permanent bans from contributing, or reporting to GitHub for further action. If you notice violations, report them to [izeno.contact@gmail.com](mailto:izeno.contact@gmail.com) or open a private issue labeled "Code of Conduct Violation."
@@ -56,24 +56,20 @@ Before starting work, check the [Issues page](https://github.com/VoxDroid/Zylthr
    ```bash
    pip install -r requirements.txt
    ```
-3. Install [Briefcase](https://briefcase.readthedocs.io/) for building the app:
+3. Test the app locally to ensure it runs:
    ```bash
-   pip install briefcase
-   ```
-4. Test the app locally to ensure it runs:
-   ```bash
-   briefcase run
+   python zylthra.py
    ```
 
 ### Making Changes
 - Write clean, readable code following Python best practices (e.g., [PEP 8](https://www.python.org/dev/peps/pep-0008/)).
-- If adding a new feature, ensure it aligns with the project’s goals (e.g., enhancing download functionality, improving the UI, or adding support for new file types).
+- If adding a new feature, ensure it aligns with the project’s goals (e.g., enhancing dataset generation, improving the UI, or adding support for new data types).
 - If fixing a bug, include a clear description of the issue and how your changes address it.
 - Update documentation (e.g., `README.md`, `SUPPORT.md`, in-app Help tab) if your changes affect usage or installation.
 
 ### Testing
-- Test your changes thoroughly on your local machine across supported platforms (Windows, macOS, Linux) if possible, using Briefcase commands (e.g., `briefcase run windows`).
-- Ensure the app works as expected (e.g., downloading posts, archiving creators, UI functionality).
+- Test your changes thoroughly on your local machine across supported platforms (Windows, macOS, Linux) if possible.
+- Ensure the app works as expected (e.g., generating datasets, saving configurations, UI functionality).
 - Verify that your changes don’t break existing features or introduce new bugs.
 
 ### Push and Submit a Pull Request
@@ -90,7 +86,7 @@ Before starting work, check the [Issues page](https://github.com/VoxDroid/Zylthr
 
 ## Coding Standards
 - Follow [PEP 8](https://www.python.org/dev/peps/pep-0008/) for Python code style (e.g., 4-space indentation, 79-character line length).
-- Use descriptive variable and function names (e.g., `download_post` instead of `dp`).
+- Use descriptive variable and function names (e.g., `generate_dataset` instead of `gd`).
 - Add comments for complex logic to improve readability.
 - Ensure compatibility with Python 3.9+ and PyQt6.
 - Avoid hardcoding values; use constants or configuration files where appropriate.
