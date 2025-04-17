@@ -1,4 +1,6 @@
-# Zylthra
+<div align="center">
+  <h1>Zylthra</h1>
+</div>
 
 <div align="center">
   <img src="assets/img/zylthra.png" alt="Zylthra" width="600"/>
