@@ -6,14 +6,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please follow our [Contributing Guidelines](CONTRIBUTING.md). Do not post unverified links or promotional content, as they will be considered spam and may lead to restrictions.
+        Please follow our [Contributing Guidelines](https://github.com/VoxDroid/Zylthra/blob/main/CONTRIBUTING.md). Do not post unverified links or promotional content, as they will be considered spam and may lead to restrictions.
   - type: checkboxes
     id: guidelines
     attributes:
       label: Guidelines
       description: Confirm that you have read and agree to follow our guidelines.
       options:
-        - label: I have read the [Contributing Guidelines](CONTRIBUTING.md) and agree to follow them.
+        - label: I have read the [Contributing Guidelines](https://github.com/VoxDroid/Zylthra/blob/main/CONTRIBUTING.md) and agree to follow them.
           required: true
   - type: textarea
     id: description
