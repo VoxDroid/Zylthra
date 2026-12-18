@@ -564,6 +564,7 @@
   .provider-pill {
     padding: 4px 9px;
     font-size: 12px;
+    white-space: nowrap;
   }
 
   .pill-dot {
@@ -581,6 +582,7 @@
     font-size: 11.5px;
     color: var(--text-muted);
     padding: 0 6px;
+    white-space: nowrap;
   }
 
   .shell-body {
@@ -636,7 +638,7 @@
     background: var(--bg-canvas);
     border-top: 1px solid var(--border-hairline);
     padding: 0 12px;
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--text-muted);
     display: flex;
     align-items: center;

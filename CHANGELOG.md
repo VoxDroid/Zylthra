@@ -3,7 +3,7 @@
 All notable changes to Zylthra are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Zylthra adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] - 2026-12-17
+## [3.0.0] - 2026-12-18
 
 ### Breaking Changes
 - **Complete Tauri v2 Architecture Overhaul**: Replaced the legacy Python/PyQt6 monolith (which depended on the discontinued `data.mostly.ai` / `datallm` backend) with a native **Tauri v2 (Rust + Svelte 5 + TypeScript)** desktop workbench and standalone **`zylthra` CLI**.
@@ -21,8 +21,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - Kahn's topological sort DAG planner with cycle detection, cancellation tokens, and atomic JSONL checkpointing with resume.
   - Atomic exporters for CSV (with OWASP formula-injection neutralization), JSONL, JSON, SQL `INSERT`, and SQLite `.db`, plus single-pass quality profiling (null rate, distinct count, min/mean/p50/p95/max, 10-bin histograms).
 - **Utilitarian Studio UI & Theming**:
-  - 3 bespoke WCAG-AA themes (`Graphite` dark, `Paper` light, `Nordic` cool slate) with tabular monospace data grids, schema studio, live generation console, provider hub, and local SQLite project library.
-  - **Headless Blender 2D Smooth-Outline Iconography**: Project icon and 20 in-app 2D outline icons with smooth rounded turns authored via `assets/blender/generate_2d_icons.py`.
+  - 3 bespoke WCAG-AA themes (`Graphite` dark, `Paper` light, `Nordic` cool slate) with self-hosted **JetBrainsMono Nerd Font** (Regular/Medium/SemiBold/Bold WOFF2) across the entire desktop app and GitHub Pages showcase, tabular monospace data grids, schema studio, live generation console, provider hub, and local SQLite project library.
+  - **Headless Blender 2D Smooth-Outline Iconography**: Project icon and 19 in-app 2D outline icons with smooth rounded turns authored via `assets/blender/generate_2d_icons.py`.
 - **Standalone CLI (`zylthra-cli`)**: `zylthra templates`, `zylthra validate`, `zylthra generate`, and `zylthra migrate-v2` for CI pipelines and headless batch synthesis.
 - **Legacy v2 Migration**: Imports exported legacy v2 JSON configs (`zylthra migrate-v2`) into v3.0 YAML schemas while stripping plaintext `api_key` values and preserving columns whose names contain `"part"`.
 

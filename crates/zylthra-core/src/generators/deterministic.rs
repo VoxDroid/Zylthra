@@ -1,4 +1,4 @@
-use rand::Rng;
+use rand::RngExt;
 use rand_chacha::ChaCha8Rng;
 
 use crate::schema::{CellValue, SemanticField};
@@ -199,7 +199,7 @@ pub fn generate_uuid(rng: &mut ChaCha8Rng) -> CellValue {
 
 pub fn generate_semantic(field: SemanticField, rng: &mut ChaCha8Rng) -> CellValue {
     let pick = |slice: &'static [&'static str], r: &mut ChaCha8Rng| -> &'static str {
-        slice[r.gen_range(0..slice.len())]
+        slice[r.random_range(0..slice.len())]
     };
 
     let s = match field {
@@ -209,28 +209,28 @@ pub fn generate_semantic(field: SemanticField, rng: &mut ChaCha8Rng) -> CellValu
         SemanticField::Email => {
             let first = pick(FIRST_NAMES, rng).to_ascii_lowercase();
             let last = pick(LAST_NAMES, rng).to_ascii_lowercase();
-            let num: u16 = rng.gen_range(10..999);
+            let num: u16 = rng.random_range(10..999);
             let dom = pick(EMAIL_DOMAINS, rng);
             format!("{first}.{last}{num}@{dom}")
         }
         SemanticField::Phone => format!(
             "+1-{:03}-555-{:04}",
-            rng.gen_range(201..989),
-            rng.gen_range(1000..9999)
+            rng.random_range(201..989),
+            rng.random_range(1000..9999)
         ),
         SemanticField::Company => pick(COMPANIES, rng).to_string(),
         SemanticField::JobTitle => pick(JOB_TITLES, rng).to_string(),
         SemanticField::Country => pick(COUNTRIES, rng).to_string(),
         SemanticField::City => pick(CITIES, rng).to_string(),
         SemanticField::StreetAddress => {
-            format!("{} {}", rng.gen_range(100..9899), pick(STREETS, rng))
+            format!("{} {}", rng.random_range(100..9899), pick(STREETS, rng))
         }
         SemanticField::Ipv4 => {
             // RFC 5737 TEST-NET ranges (192.0.2.x, 198.51.100.x, 203.0.113.x) for privacy-safe fixtures
-            match rng.gen_range(0..3) {
-                0 => format!("192.0.2.{}", rng.gen_range(1..=254)),
-                1 => format!("198.51.100.{}", rng.gen_range(1..=254)),
-                _ => format!("203.0.113.{}", rng.gen_range(1..=254)),
+            match rng.random_range(0..3) {
+                0 => format!("192.0.2.{}", rng.random_range(1..=254)),
+                1 => format!("198.51.100.{}", rng.random_range(1..=254)),
+                _ => format!("203.0.113.{}", rng.random_range(1..=254)),
             }
         }
         SemanticField::Url => {
@@ -243,10 +243,10 @@ pub fn generate_semantic(field: SemanticField, rng: &mut ChaCha8Rng) -> CellValu
             let cc = pick(IBAN_COUNTRIES, rng);
             let bban = format!(
                 "{:04}{:04}{:04}{:04}",
-                rng.gen_range(1000..=9999),
-                rng.gen_range(1000..=9999),
-                rng.gen_range(1000..=9999),
-                rng.gen_range(1000..=9999)
+                rng.random_range(1000..=9999),
+                rng.random_range(1000..=9999),
+                rng.random_range(1000..=9999),
+                rng.random_range(1000..=9999)
             );
             // ISO 13616 Mod-97 check digits
             let mut rem: u32 = 0;
@@ -263,9 +263,9 @@ pub fn generate_semantic(field: SemanticField, rng: &mut ChaCha8Rng) -> CellValu
             format!("{cc}{check:02}{bban}")
         }
         SemanticField::Sku => {
-            let c1 = (b'A' + rng.gen_range(0..26)) as char;
-            let c2 = (b'A' + rng.gen_range(0..26)) as char;
-            format!("{c1}{c2}-{:04}", rng.gen_range(1000..9999))
+            let c1 = (b'A' + rng.random_range(0..26)) as char;
+            let c2 = (b'A' + rng.random_range(0..26)) as char;
+            format!("{c1}{c2}-{:04}", rng.random_range(1000..9999))
         }
     };
 

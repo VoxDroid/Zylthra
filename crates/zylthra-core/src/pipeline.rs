@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
 
@@ -412,7 +412,7 @@ fn eval_non_llm_column(
     row_map: &HashMap<String, CellValue>,
     rng: &mut ChaCha8Rng,
 ) -> Result<CellValue> {
-    if col.nullable && col.null_rate > 0.0 && rng.gen_bool(col.null_rate.clamp(0.0, 1.0)) {
+    if col.nullable && col.null_rate > 0.0 && rng.random_bool(col.null_rate.clamp(0.0, 1.0)) {
         return Ok(CellValue::Null);
     }
 

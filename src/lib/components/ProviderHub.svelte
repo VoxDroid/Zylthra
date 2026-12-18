@@ -405,6 +405,7 @@
     max-width: 280px;
   }
 
+  th.act-col,
   .act-col {
     text-align: right;
     width: 92px;

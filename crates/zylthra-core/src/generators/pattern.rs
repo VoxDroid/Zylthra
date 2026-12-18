@@ -1,4 +1,4 @@
-use rand::Rng;
+use rand::RngExt;
 use rand_chacha::ChaCha8Rng;
 
 use crate::error::{Result, ZylthraError};
@@ -61,7 +61,7 @@ fn emit(node: &Node, rng: &mut ChaCha8Rng, out: &mut String, steps: &mut usize) 
         Node::Literal(c) => out.push(*c),
         Node::CharClass(chars) => {
             if !chars.is_empty() {
-                out.push(chars[rng.gen_range(0..chars.len())]);
+                out.push(chars[rng.random_range(0..chars.len())]);
             }
         }
         Node::Sequence(nodes) => {
@@ -71,7 +71,7 @@ fn emit(node: &Node, rng: &mut ChaCha8Rng, out: &mut String, steps: &mut usize) 
         }
         Node::Alt(branches) => {
             if !branches.is_empty() {
-                let idx = rng.gen_range(0..branches.len());
+                let idx = rng.random_range(0..branches.len());
                 emit(&branches[idx], rng, out, steps)?;
             }
         }
@@ -79,7 +79,7 @@ fn emit(node: &Node, rng: &mut ChaCha8Rng, out: &mut String, steps: &mut usize) 
             let count = if min == max {
                 *min
             } else {
-                rng.gen_range(*min..=*max)
+                rng.random_range(*min..=*max)
             };
             for _ in 0..count {
                 emit(node, rng, out, steps)?;
