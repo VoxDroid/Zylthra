@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" data-theme="graphite">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zylthra v3 — Offline-First Synthetic Dataset Studio &amp; CLI</title>
+  <meta name="description" content="Offline-first synthetic data studio and CLI in Rust, Tauri v2, and Svelte 5. Deterministic DAG engine, local/BYOK LLM enrichment, and safe multi-format export." />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/zylthra-32.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <img src="assets/icons/zylthra-192.png" alt="Zylthra logo" />
+      <span>Zylthra <span class="mono" style="color:var(--text-muted);font-weight:400;">v3.0.0</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#showcase">Interface</a>
+      <a href="#playground">Playground</a>
+      <a href="#engines">Generators</a>
+      <a href="#security">Security</a>
+      <a href="#cli">CLI</a>
+      <a href="https://github.com/VoxDroid/Zylthra">GitHub</a>
+    </nav>
+    <div class="theme-switch" role="group" aria-label="Theme">
+      <button type="button" data-theme="graphite" class="active">Graphite</button>
+      <button type="button" data-theme="paper">Paper</button>
+      <button type="button" data-theme="nordic">Nordic</button>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <div class="hero">
+      <span class="eyebrow"><span class="dot"></span> Offline-First &middot; MIT Licensed &middot; Rust + Tauri v2 + Svelte 5</span>
+      <h1>Deterministic synthetic datasets without vendor lock-in.</h1>
+      <p class="lead">
+        Zylthra v3 pairs a fast, reproducible Rust DAG engine with optional local (Ollama, LM Studio) or BYOK cloud LLM enrichment, crash-safe JSONL checkpointing, and atomic CSV, JSONL, JSON, SQL, and SQLite exports.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/VoxDroid/Zylthra/releases">Download Releases</a>
+        <a class="btn" href="#playground">Try Live Playground</a>
+        <a class="btn" href="https://github.com/VoxDroid/Zylthra">View Source</a>
+      </div>
+      <div class="meta-strip">
+        <div class="meta-cell">
+          <div class="meta-label">Architecture</div>
+          <div class="meta-val">Tauri v2 + Rust Core</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-label">Frontend Coverage</div>
+          <div class="meta-val mono">100% Lines &amp; Funcs</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-label">Export Formats</div>
+          <div class="meta-val mono">CSV &middot; JSONL &middot; JSON &middot; SQL &middot; SQLite</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-label">Default Network Mode</div>
+          <div class="meta-val">Air-Gapped Offline</div>
+        </div>
+      </div>
+    </div>
+
+    <section id="showcase">
+      <h2>Three WCAG-AA studio themes</h2>
+      <p class="section-sub">Switch themes from the top bar or inspect each workspace view directly. Click the screenshot to enlarge.</p>
+      <div class="showcase-frame">
+        <div class="showcase-tabs">
+          <span id="showcase-caption" class="mono" style="font-size:12px;color:var(--text-secondary);">Schema Studio (Graphite)</span>
+          <div class="tabs">
+            <button type="button" data-shot="graphite" class="active">Graphite</button>
+            <button type="button" data-shot="paper">Paper</button>
+            <button type="button" data-shot="nordic">Nordic</button>
+          </div>
+        </div>
+        <img id="showcase-img" class="showcase-img" src="assets/preview/studio_graphite.png" alt="Zylthra v3 — Schema Studio (Graphite)" />
+      </div>
+    </section>
+
+    <section id="playground">
+      <h2>Interactive offline playground</h2>
+      <p class="section-sub">Runs 100% in your browser with deterministic seeded PRNG. Export the preview directly to formula-safe CSV or JSONL.</p>
+      <div class="playground">
+        <div class="pg-toolbar">
+          <div class="pg-controls">
+            <label>Schema
+              <select id="pg-schema">
+                <option value="tickets">SaaS Support Tickets</option>
+                <option value="orders">E-Commerce Orders</option>
+              </select>
+            </label>
+            <label>Seed <input id="pg-seed" type="number" value="42" min="0" max="999999" style="width:84px;" /></label>
+            <label>Rows <input id="pg-rows" type="number" value="8" min="3" max="25" style="width:68px;" /></label>
+            <button type="button" id="pg-run" class="btn primary">Regenerate</button>
+          </div>
+          <div class="pg-controls">
+            <button type="button" id="pg-csv" class="btn">Download CSV</button>
+            <button type="button" id="pg-jsonl" class="btn">Download JSONL</button>
+          </div>
+        </div>
+        <div class="pg-table-wrap">
+          <table>
+            <thead id="pg-head"></thead>
+            <tbody id="pg-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="engines">
+      <h2>Generator matrix</h2>
+      <p class="section-sub">Every column declares its exact generator, constraints, nullability, and upstream DAG dependencies.</p>
+      <div class="matrix-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kind</th>
+              <th>Capabilities</th>
+              <th>Execution Pass</th>
+              <th>Network Required</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">sequence / uuid</td><td>Prefix, safe zero-padding, deterministic UUIDv4</td><td>Pass 1 (Local)</td><td>No</td></tr>
+            <tr><td class="mono">semantic</td><td>15 privacy-safe fields (names, RFC 5737 IPs, mod-97 IBANs)</td><td>Pass 1 (Local)</td><td>No</td></tr>
+            <tr><td class="mono">statistical</td><td>Uniform, Normal, Lognormal, Exp, Poisson, WeightedChoice, Dates</td><td>Pass 1 (Local)</td><td>No</td></tr>
+            <tr><td class="mono">pattern</td><td>ReDoS-proof bounded regex synthesizer (depth &amp; cap enforced)</td><td>Pass 1 (Local)</td><td>No</td></tr>
+            <tr><td class="mono">computed</td><td>Sandboxed expression AST with short-circuit logic &amp; safe builtins</td><td>Pass 2 / 3 (DAG)</td><td>No</td></tr>
+            <tr><td class="mono">llm</td><td>Ollama, LM Studio, OpenAI, Anthropic, Gemini, OpenRouter, Groq</td><td>Pass 2b (Batched)</td><td>Optional</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="security">
+      <h2>Security &amp; architecture by default</h2>
+      <p class="section-sub">Hardened from the ground up for local-first engineering teams handling sensitive test fixtures.</p>
+      <div class="grid-4">
+        <div class="card">
+          <h3>Air-gapped default</h3>
+          <p><code>ExecutionMode::AirGapped</code> blocks all outbound HTTP traffic until you explicitly enable local or cloud providers.</p>
+        </div>
+        <div class="card">
+          <h3>SSRF &amp; host binding</h3>
+          <p>DNS pinning eliminates rebinding TOCTOU. Built-in cloud providers cannot be redirected to foreign hosts.</p>
+        </div>
+        <div class="card">
+          <h3>OS keyring secrets</h3>
+          <p>API keys live only in env vars or the OS keyring—never persisted to SQLite, YAML schemas, or checkpoint shards.</p>
+        </div>
+        <div class="card">
+          <h3>Safe atomic exports</h3>
+          <p>OWASP CSV formula neutralization (including headers), filename sanitization, symlink refusal, and atomic temp-rename writes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cli">
+      <h2>CLI &amp; legacy v2 migration</h2>
+      <p class="section-sub">Run Zylthra headlessly in CI pipelines or migrate legacy v2 JSON configs while automatically stripping plaintext API keys.</p>
+      <pre class="mono"><code># List built-in starter schemas and validate a custom YAML recipe
+zylthra templates
+zylthra validate examples/schemas/saas_support_tickets.yaml
+
+# Generate 500 deterministic rows offline with JSON quality profiling
+zylthra generate examples/schemas/ecommerce_orders.yaml \
+  -o orders.sqlite -n 500 --seed 108 --quality-report report.json --quiet
+
+# Migrate an exported Zylthra v2 JSON config (strips plaintext api_key)
+zylthra migrate-v2 legacy_config.json -o migrated_v3.yaml</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>Zylthra v3.0.0 &middot; MIT License &middot; Built by <a href="https://github.com/VoxDroid">VoxDroid (Izeno)</a></span>
+      <span>
+        <a href="https://github.com/VoxDroid/Zylthra/releases">Releases</a> &middot;
+        <a href="https://github.com/VoxDroid/Zylthra/blob/main/CHANGELOG.md">Changelog</a> &middot;
+        <a href="https://github.com/VoxDroid/Zylthra/blob/main/SECURITY.md">Security</a> &middot;
+        <a href="https://ko-fi.com/izeno">Support</a>
+      </span>
+    </div>
+  </footer>
+
+  <dialog id="lightbox">
+    <img id="lightbox-img" alt="Enlarged Zylthra screenshot" />
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
