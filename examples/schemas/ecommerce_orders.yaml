@@ -1,0 +1,55 @@
+schema_version: "3.0"
+metadata:
+  name: "E-Commerce Orders"
+  description: "Order ledger with SKUs, quantities, pricing, discounts, and derived net totals"
+  locale: "en_US"
+  tags: ["ecommerce", "orders", "ledger"]
+defaults:
+  seed: 108
+  null_rate: 0.0
+  row_count: 200
+tables:
+  - name: "orders"
+    primary_key: ["order_id"]
+    columns:
+      - name: "order_id"
+        dtype: "string"
+        generator:
+          kind: "sequence"
+          start: 1001
+          step: 1
+          prefix: "ORD-"
+          pad_width: 6
+      - name: "sku"
+        dtype: "string"
+        generator:
+          kind: "semantic"
+          field: "sku"
+      - name: "quantity"
+        dtype: "integer"
+        constraints:
+          min: 1.0
+          max: 12.0
+        generator:
+          kind: "statistical"
+          distribution:
+            type: "poisson"
+            lambda: 2.4
+      - name: "unit_price"
+        dtype: "float"
+        constraints:
+          min: 9.99
+          max: 499.0
+        generator:
+          kind: "statistical"
+          distribution:
+            type: "uniform"
+            min: 12.0
+            max: 240.0
+          decimals: 2
+      - name: "net_total"
+        dtype: "float"
+        depends_on: ["quantity", "unit_price"]
+        generator:
+          kind: "computed"
+          expression: "round(quantity * unit_price, 2)"

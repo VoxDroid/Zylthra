@@ -1,0 +1,57 @@
+schema_version: "3.0"
+metadata:
+  name: "SaaS Support Tickets"
+  description: "B2B support tickets with SLA metrics, weighted tiers, and computed breach flags"
+  locale: "en_US"
+  tags: ["saas", "support", "sla"]
+defaults:
+  seed: 42
+  null_rate: 0.0
+  row_count: 250
+tables:
+  - name: "support_tickets"
+    primary_key: ["ticket_id"]
+    columns:
+      - name: "ticket_id"
+        dtype: "string"
+        generator:
+          kind: "pattern"
+          regex: "TKT-[0-9]{6}"
+      - name: "customer_name"
+        dtype: "string"
+        generator:
+          kind: "semantic"
+          field: "full_name"
+      - name: "customer_email"
+        dtype: "string"
+        generator:
+          kind: "semantic"
+          field: "email"
+      - name: "plan_tier"
+        dtype: "category"
+        generator:
+          kind: "statistical"
+          distribution:
+            type: "weighted_choice"
+            choices: ["Starter", "Growth", "Enterprise"]
+            weights: [0.5, 0.35, 0.15]
+      - name: "first_response_mins"
+        dtype: "float"
+        nullable: true
+        null_rate: 0.02
+        constraints:
+          min: 2.0
+          max: 480.0
+        generator:
+          kind: "statistical"
+          distribution:
+            type: "lognormal"
+            mean: 3.1
+            sigma: 0.65
+          decimals: 1
+      - name: "sla_breached"
+        dtype: "boolean"
+        depends_on: ["first_response_mins"]
+        generator:
+          kind: "computed"
+          expression: "if(first_response_mins > 60, true, false)"

@@ -1,0 +1,36 @@
+[package]
+name = "zylthra-core"
+description = "Headless local-first synthetic dataset generation engine for Zylthra v3"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rand_distr.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+rusqlite.workspace = true
+csv.workspace = true
+url.workspace = true
+sha2.workspace = true
+hex.workspace = true
+directories.workspace = true
+keyring.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
