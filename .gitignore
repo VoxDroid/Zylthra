@@ -6,6 +6,7 @@ src-tauri/target/
 # Node / Frontend
 node_modules/
 dist/
+coverage/
 .svelte-kit/
 *.tsbuildinfo
 *.local
@@ -26,8 +27,6 @@ Thumbs.db
 *.swo
 logs/
 *.log
-target/
 src-tauri/gen/schemas/
 .env
 .env.*
-coverage/

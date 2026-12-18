@@ -102,12 +102,20 @@ fn write_bytes_atomic_impl(dest: &Path, bytes: &[u8], unix_mode: Option<u32>) ->
     };
     std::fs::create_dir_all(parent)?;
 
+    if let Ok(meta) = std::fs::symlink_metadata(dest) {
+        if meta.file_type().is_symlink() {
+            return Err(ZylthraError::Export(
+                "refusing to overwrite symlinked export destination".into(),
+            ));
+        }
+    }
     let file_name = dest
         .file_name()
         .and_then(|s| s.to_str())
         .unwrap_or("output");
+    let short_stem: String = file_name.chars().take(64).collect();
     let tmp_name = format!(
-        ".{file_name}.tmp.{}.{}",
+        ".{short_stem}.tmp.{}.{}",
         std::process::id(),
         uuid::Uuid::new_v4()
     );
@@ -174,7 +182,17 @@ pub fn export_dataset(
     match opts.format {
         ExportFormat::Csv => {
             let mut wtr = csv::Writer::from_writer(Vec::new());
-            wtr.write_record(columns)
+            let safe_headers: Vec<String> = columns
+                .iter()
+                .map(|c| {
+                    if opts.neutralize_csv_formulas {
+                        neutralize_csv_cell(&CellValue::String(c.clone()))
+                    } else {
+                        c.clone()
+                    }
+                })
+                .collect();
+            wtr.write_record(&safe_headers)
                 .map_err(|e| ZylthraError::Export(e.to_string()))?;
             for row in rows {
                 let record: Vec<String> = row
@@ -210,19 +228,14 @@ pub fn export_dataset(
             Ok(buf.len())
         }
         ExportFormat::Json => {
-            let arr: Vec<serde_json::Value> = rows
-                .iter()
-                .map(|row| {
-                    let mut map = serde_json::Map::new();
-                    for (k, v) in row {
-                        map.insert(
-                            k.clone(),
-                            serde_json::to_value(v).unwrap_or(serde_json::Value::Null),
-                        );
-                    }
-                    serde_json::Value::Object(map)
-                })
-                .collect();
+            let mut arr: Vec<serde_json::Value> = Vec::with_capacity(rows.len());
+            for row in rows {
+                let mut map = serde_json::Map::new();
+                for (k, v) in row {
+                    map.insert(k.clone(), serde_json::to_value(v)?);
+                }
+                arr.push(serde_json::Value::Object(map));
+            }
             let bytes = serde_json::to_vec_pretty(&arr)?;
             write_bytes_atomic(dest, &bytes)?;
             Ok(bytes.len())
@@ -365,6 +378,6 @@ fn sql_literal(v: &CellValue) -> String {
                 "NULL".into()
             }
         }
-        CellValue::String(s) => format!("'{}'", s.replace('\'', "''")),
+        CellValue::String(s) => format!("'{}'", s.replace('\0', "").replace('\'', "''")),
     }
 }

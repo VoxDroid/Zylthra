@@ -4,14 +4,14 @@ use rand_chacha::ChaCha8Rng;
 use crate::schema::{CellValue, SemanticField};
 
 const FIRST_NAMES: &[&str] = &[
-    "Elena", "Marcus", "Sora", "Priya", "Lukas", "Amara", "Kenji", "Nadia", "Mateo", "Hannah",
+    "Nora", "Marcus", "Sora", "Priya", "Lukas", "Amara", "Kenji", "Nadia", "Mateo", "Hannah",
     "Devon", "Mei", "Tariq", "Clara", "Ronan", "Yuki", "Sofia", "Julian", "Aisha", "Owen", "Freya",
     "Caleb", "Linnea", "Arjun", "Camille", "Hector", "Zara", "Nolan", "Tessa", "Kieran", "Mina",
     "Rafael",
 ];
 
 const LAST_NAMES: &[&str] = &[
-    "Vance",
+    "Halvorsen",
     "Okafor",
     "Takahashi",
     "Lindqvist",
@@ -152,7 +152,20 @@ const CURRENCIES: &[&str] = &[
     "USD", "EUR", "GBP", "JPY", "CAD", "AUD", "SGD", "CHF", "PHP",
 ];
 
-const IBAN_PREFIXES: &[&str] = &["DE89", "NL91", "GB29", "FR14", "ES91", "SE45"];
+const IBAN_COUNTRIES: &[&str] = &["DE", "NL", "GB", "FR", "ES", "SE"];
+
+pub const MAX_PAD_WIDTH: usize = 64;
+
+fn format_padded(val: i64, pad_width: usize) -> String {
+    let w = pad_width.min(MAX_PAD_WIDTH);
+    if val < 0 {
+        let abs = val.unsigned_abs();
+        let inner = w.saturating_sub(1);
+        format!("-{abs:0>inner$}")
+    } else {
+        format!("{val:0>w$}")
+    }
+}
 
 pub fn generate_sequence(
     row_index: usize,
@@ -164,12 +177,12 @@ pub fn generate_sequence(
     let val = start.saturating_add((row_index as i64).saturating_mul(step));
     if let Some(pref) = prefix {
         if pad_width > 0 {
-            CellValue::String(format!("{pref}{val:0>pad_width$}"))
+            CellValue::String(format!("{pref}{}", format_padded(val, pad_width)))
         } else {
             CellValue::String(format!("{pref}{val}"))
         }
     } else if pad_width > 0 {
-        CellValue::String(format!("{val:0>pad_width$}"))
+        CellValue::String(format_padded(val, pad_width))
     } else {
         CellValue::Int(val)
     }
@@ -215,9 +228,9 @@ pub fn generate_semantic(field: SemanticField, rng: &mut ChaCha8Rng) -> CellValu
         SemanticField::Ipv4 => {
             // RFC 5737 TEST-NET ranges (192.0.2.x, 198.51.100.x, 203.0.113.x) for privacy-safe fixtures
             match rng.gen_range(0..3) {
-                0 => format!("192.0.2.{}", rng.gen_range(1..254)),
-                1 => format!("198.51.100.{}", rng.gen_range(1..254)),
-                _ => format!("203.0.113.{}", rng.gen_range(1..254)),
+                0 => format!("192.0.2.{}", rng.gen_range(1..=254)),
+                1 => format!("198.51.100.{}", rng.gen_range(1..=254)),
+                _ => format!("203.0.113.{}", rng.gen_range(1..=254)),
             }
         }
         SemanticField::Url => {
@@ -227,14 +240,27 @@ pub fn generate_semantic(field: SemanticField, rng: &mut ChaCha8Rng) -> CellValu
         }
         SemanticField::CurrencyCode => pick(CURRENCIES, rng).to_string(),
         SemanticField::Iban => {
-            let pref = pick(IBAN_PREFIXES, rng);
-            format!(
-                "{pref}{:04}{:04}{:04}{:04}",
-                rng.gen_range(1000..9999),
-                rng.gen_range(1000..9999),
-                rng.gen_range(1000..9999),
-                rng.gen_range(1000..9999)
-            )
+            let cc = pick(IBAN_COUNTRIES, rng);
+            let bban = format!(
+                "{:04}{:04}{:04}{:04}",
+                rng.gen_range(1000..=9999),
+                rng.gen_range(1000..=9999),
+                rng.gen_range(1000..=9999),
+                rng.gen_range(1000..=9999)
+            );
+            // ISO 13616 Mod-97 check digits
+            let mut rem: u32 = 0;
+            for ch in format!("{bban}{cc}00").bytes() {
+                if ch.is_ascii_digit() {
+                    rem = (rem * 10 + (ch - b'0') as u32) % 97;
+                } else {
+                    let v = (ch - b'A' + 10) as u32;
+                    rem = (rem * 10 + v / 10) % 97;
+                    rem = (rem * 10 + v % 10) % 97;
+                }
+            }
+            let check = 98 - rem;
+            format!("{cc}{check:02}{bban}")
         }
         SemanticField::Sku => {
             let c1 = (b'A' + rng.gen_range(0..26)) as char;

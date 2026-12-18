@@ -9,8 +9,8 @@
 
 ## Verification Checklist
 - [ ] `npm run check` passes with 0 errors
-- [ ] `npm test` and `npm run build` pass
+- [ ] `npm run test:coverage` passes (100% coverage) and `npm run build` passes
 - [ ] `cargo fmt --all -- --check` passes
 - [ ] `cargo clippy --workspace --all-targets -- -D warnings` passes
 - [ ] `cargo test --workspace` passes
-- [ ] No secrets, API keys, or local `.db` files are committed
+- [ ] No secrets, API keys, or local `.db`/`.sqlite` files are committed

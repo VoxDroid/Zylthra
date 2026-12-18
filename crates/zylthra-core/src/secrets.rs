@@ -48,7 +48,25 @@ impl fmt::Display for SecretString {
 
 /// Resolve an API key strictly from environment variable first, then OS keyring.
 /// Never reads keys from SQLite or project files.
+pub fn validate_provider_id(provider_id: &str) -> Result<()> {
+    if provider_id.is_empty()
+        || provider_id.len() > 64
+        || !provider_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+    {
+        return Err(ZylthraError::Provider {
+            provider: provider_id.to_string(),
+            message: "invalid provider identifier".into(),
+        });
+    }
+    Ok(())
+}
+
 pub fn resolve_api_key(provider_id: &str) -> Option<SecretString> {
+    if validate_provider_id(provider_id).is_err() {
+        return None;
+    }
     let env_name = format!(
         "ZYLTHRA_{}_API_KEY",
         provider_id
@@ -83,6 +101,7 @@ pub fn resolve_api_key(provider_id: &str) -> Option<SecretString> {
 }
 
 pub fn store_api_key(provider_id: &str, api_key: &str) -> Result<()> {
+    validate_provider_id(provider_id)?;
     let entry = keyring::Entry::new(KEYRING_SERVICE, provider_id)
         .map_err(|e| ZylthraError::Storage(format!("keyring init failed: {e}")))?;
     if api_key.trim().is_empty() {
@@ -95,10 +114,13 @@ pub fn store_api_key(provider_id: &str, api_key: &str) -> Result<()> {
 }
 
 pub fn delete_api_key(provider_id: &str) -> Result<()> {
+    validate_provider_id(provider_id)?;
     let entry = keyring::Entry::new(KEYRING_SERVICE, provider_id)
         .map_err(|e| ZylthraError::Storage(format!("keyring init failed: {e}")))?;
-    let _ = entry.delete_credential();
-    Ok(())
+    match entry.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(ZylthraError::Storage(format!("keyring delete failed: {e}"))),
+    }
 }
 
 pub fn has_api_key(provider_id: &str) -> bool {

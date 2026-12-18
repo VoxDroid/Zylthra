@@ -12,6 +12,7 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "Zylthra — Synthetic Dataset Studio",
         "width": 1360,
         "height": 860,
@@ -22,16 +23,22 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+      "freezePrototype": true,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'"
     }
   },
   "bundle": {
     "active": true,
     "targets": "all",
+    "category": "DeveloperTool",
+    "shortDescription": "Offline-first synthetic dataset studio and CLI",
+    "longDescription": "Zylthra v3 is a local-first synthetic dataset studio built with Rust, Tauri v2, and Svelte 5. It combines deterministic DAG generation, statistical distributions, sandboxed computed columns, optional local or BYOK LLM enrichment, and safe multi-format export.",
+    "copyright": "Copyright (c) 2026 Izeno (VoxDroid)",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
+      "icons/icon.png",
       "icons/icon.icns",
       "icons/icon.ico"
     ]

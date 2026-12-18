@@ -149,9 +149,13 @@
                       <button
                         type="button"
                         disabled={blocked || !(draftKeys[prov.id] ?? "").trim()}
-                        onclick={() => {
-                          onSaveKey(prov.id, draftKeys[prov.id] ?? "");
-                          draftKeys[prov.id] = "";
+                        onclick={async () => {
+                          try {
+                            await onSaveKey(prov.id, draftKeys[prov.id] ?? "");
+                            draftKeys[prov.id] = "";
+                          } catch {
+                            // Keep draft key in input so user can retry
+                          }
                         }}
                       >
                         Save

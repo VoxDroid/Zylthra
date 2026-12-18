@@ -9,6 +9,9 @@ pub mod secrets;
 pub mod storage;
 
 #[cfg(test)]
+mod coverage_tests;
+
+#[cfg(test)]
 mod tests {
     use crate::{export, generators, pipeline, providers, schema, secrets};
     use std::collections::HashMap;

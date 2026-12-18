@@ -101,6 +101,11 @@ pub fn generate_offline(
     row_count: usize,
     seed: u64,
 ) -> Result<GenerationOutput> {
+    if row_count > 1_000_000 {
+        return Err(ZylthraError::SchemaValidation(
+            "row_count exceeds safety cap of 1,000,000 rows".into(),
+        ));
+    }
     schema.validate()?;
     let table = schema.primary_table()?;
     let order = plan_waves(table)?;
@@ -159,6 +164,11 @@ pub async fn generate_hybrid<F>(
 where
     F: FnMut(ProgressEvent),
 {
+    if row_count > 1_000_000 {
+        return Err(ZylthraError::SchemaValidation(
+            "row_count exceeds safety cap of 1,000,000 rows".into(),
+        ));
+    }
     schema.validate()?;
     let table = schema.primary_table()?;
     let order = plan_waves(table)?;
@@ -224,7 +234,7 @@ where
     let mut completed_chunks: Vec<usize> = Vec::new();
 
     for chunk_idx in 0..total_chunks {
-        if cancel.load(Ordering::Relaxed) {
+        if cancel.load(Ordering::Acquire) {
             return Err(ZylthraError::Cancelled);
         }
 
@@ -245,6 +255,15 @@ where
                         if loaded.len() == chunk_len {
                             all_rows.extend(loaded);
                             completed_chunks.push(chunk_idx);
+                            let elapsed_ms = t0.elapsed().as_millis().max(1) as u64;
+                            let rps = (all_rows.len() as f64) / (elapsed_ms as f64 / 1000.0);
+                            on_progress(ProgressEvent {
+                                completed_rows: all_rows.len(),
+                                total_rows: row_count,
+                                rows_per_sec: (rps * 10.0).round() / 10.0,
+                                elapsed_ms,
+                                status: format!("Resumed {}/{} rows", all_rows.len(), row_count),
+                            });
                             continue;
                         }
                     }

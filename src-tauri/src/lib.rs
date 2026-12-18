@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use chrono::Utc;
 use serde::Serialize;
+use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, State};
-use tokio::sync::Mutex;
 
 use zylthra_core::export::{export_dataset, safe_export_path, ExportFormat, ExportOptions};
 use zylthra_core::pipeline::{generate_hybrid, generate_offline, GenerationOutput};
@@ -19,8 +19,9 @@ use zylthra_core::storage::{ProjectStore, RunHistoryRecord, SavedProjectSummary}
 
 struct AppState {
     store: Arc<Mutex<Option<ProjectStore>>>,
+    last_preview: Mutex<Option<Arc<GenerationOutput>>>,
     last_output: Mutex<Option<Arc<GenerationOutput>>>,
-    cancel_flag: Arc<AtomicBool>,
+    active_cancel: Mutex<Option<Arc<AtomicBool>>>,
     running_flag: Arc<AtomicBool>,
 }
 
@@ -35,8 +36,9 @@ impl Default for AppState {
         };
         Self {
             store: Arc::new(Mutex::new(store)),
+            last_preview: Mutex::new(None),
             last_output: Mutex::new(None),
-            cancel_flag: Arc::new(AtomicBool::new(false)),
+            active_cancel: Mutex::new(None),
             running_flag: Arc::new(AtomicBool::new(false)),
         }
     }
@@ -101,7 +103,10 @@ async fn preview_rows(
         .map_err(|e| format!("preview task failed: {e}"))?
         .map_err(|e| e.to_string())?;
     let arc_out = Arc::new(out.clone());
-    *state.last_output.lock().await = Some(arc_out);
+    *state
+        .last_preview
+        .lock()
+        .map_err(|_| "state lock poisoned".to_string())? = Some(arc_out);
     Ok(out)
 }
 
@@ -130,19 +135,34 @@ async fn run_generation(
         }
     }
     let _run_guard = RunGuard(state.running_flag.clone());
-    state.cancel_flag.store(false, Ordering::Relaxed);
+    if row_count == 0 || row_count > 1_000_000 {
+        return Err("row_count must be between 1 and 1,000,000".to_string());
+    }
+    let cancel_token = Arc::new(AtomicBool::new(false));
+    *state
+        .active_cancel
+        .lock()
+        .map_err(|_| "state lock poisoned".to_string())? = Some(cancel_token.clone());
 
-    let provider_id_for_key = provider.id.clone();
-    let api_key = tokio::task::spawn_blocking(move || resolve_api_key(&provider_id_for_key))
-        .await
-        .map_err(|e| format!("keyring lookup failed: {e}"))?;
+    let needs_key = schema.has_llm_columns()
+        && mode != ExecutionMode::AirGapped
+        && provider.kind != zylthra_core::providers::ProviderKind::OfflineOnly
+        && !provider.is_local;
+    let api_key = if needs_key {
+        let provider_id_for_key = provider.id.clone();
+        tokio::task::spawn_blocking(move || resolve_api_key(&provider_id_for_key))
+            .await
+            .map_err(|e| format!("keyring lookup failed: {e}"))?
+    } else {
+        None
+    };
 
     let out = if !schema.has_llm_columns() {
-        let cancel_clone = state.cancel_flag.clone();
+        let cancel_clone = cancel_token.clone();
         let app_clone = app.clone();
         let schema_clone = schema.clone();
         tokio::task::spawn_blocking(move || {
-            if cancel_clone.load(Ordering::Relaxed) {
+            if cancel_clone.load(Ordering::Acquire) {
                 return Err(zylthra_core::error::ZylthraError::Cancelled);
             }
             let res = generate_offline(&schema_clone, row_count, seed)?;
@@ -169,7 +189,7 @@ async fn run_generation(
             &provider,
             api_key.as_ref(),
             mode,
-            state.cancel_flag.clone(),
+            cancel_token.clone(),
             None,
             |ev| {
                 let _ = app.emit("zylthra://progress", ev);
@@ -180,13 +200,23 @@ async fn run_generation(
     };
 
     let arc_out = Arc::new(out.clone());
-    *state.last_output.lock().await = Some(arc_out);
+    *state
+        .last_output
+        .lock()
+        .map_err(|_| "state lock poisoned".to_string())? = Some(arc_out);
+    if let Ok(mut active) = state.active_cancel.lock() {
+        *active = None;
+    }
     Ok(out)
 }
 
 #[tauri::command]
 fn cancel_generation(state: State<'_, AppState>) {
-    state.cancel_flag.store(true, Ordering::Relaxed);
+    if let Ok(guard) = state.active_cancel.lock() {
+        if let Some(flag) = guard.as_ref() {
+            flag.store(true, Ordering::Release);
+        }
+    }
 }
 
 #[tauri::command]
@@ -212,9 +242,13 @@ async fn export_last_run(
 
     // Clone Arc and immediately drop last_output lock before blocking disk I/O
     let output = {
-        let guard = state.last_output.lock().await;
+        let guard = state
+            .last_output
+            .lock()
+            .map_err(|_| "state lock poisoned".to_string())?;
         guard
             .clone()
+            .or_else(|| state.last_preview.lock().ok().and_then(|p| p.clone()))
             .ok_or_else(|| "no generated dataset available to export".to_string())?
     };
 
@@ -253,7 +287,9 @@ async fn export_last_run(
         created_at: Utc::now().to_rfc3339(),
     };
     tokio::task::spawn_blocking(move || {
-        let guard = store_arc.blocking_lock();
+        let guard = store_arc
+            .lock()
+            .map_err(|_| "store lock poisoned".to_string())?;
         if let Some(store) = guard.as_ref() {
             store.record_run(&rec).map_err(|e| e.to_string())?;
         }
@@ -277,7 +313,9 @@ async fn save_project(
 ) -> Result<SavedProjectSummary, String> {
     let store_arc = state.store.clone();
     tokio::task::spawn_blocking(move || {
-        let guard = store_arc.blocking_lock();
+        let guard = store_arc
+            .lock()
+            .map_err(|_| "store lock poisoned".to_string())?;
         let store = guard
             .as_ref()
             .ok_or_else(|| "project store unavailable".to_string())?;
@@ -291,7 +329,9 @@ async fn save_project(
 async fn list_projects(state: State<'_, AppState>) -> Result<Vec<SavedProjectSummary>, String> {
     let store_arc = state.store.clone();
     tokio::task::spawn_blocking(move || {
-        let guard = store_arc.blocking_lock();
+        let guard = store_arc
+            .lock()
+            .map_err(|_| "store lock poisoned".to_string())?;
         let store = guard
             .as_ref()
             .ok_or_else(|| "project store unavailable".to_string())?;
@@ -305,7 +345,9 @@ async fn list_projects(state: State<'_, AppState>) -> Result<Vec<SavedProjectSum
 async fn load_project(id: String, state: State<'_, AppState>) -> Result<DatasetSchema, String> {
     let store_arc = state.store.clone();
     tokio::task::spawn_blocking(move || {
-        let guard = store_arc.blocking_lock();
+        let guard = store_arc
+            .lock()
+            .map_err(|_| "store lock poisoned".to_string())?;
         let store = guard
             .as_ref()
             .ok_or_else(|| "project store unavailable".to_string())?;
@@ -319,7 +361,9 @@ async fn load_project(id: String, state: State<'_, AppState>) -> Result<DatasetS
 async fn delete_project(id: String, state: State<'_, AppState>) -> Result<(), String> {
     let store_arc = state.store.clone();
     tokio::task::spawn_blocking(move || {
-        let guard = store_arc.blocking_lock();
+        let guard = store_arc
+            .lock()
+            .map_err(|_| "store lock poisoned".to_string())?;
         let store = guard
             .as_ref()
             .ok_or_else(|| "project store unavailable".to_string())?;
@@ -333,7 +377,9 @@ async fn delete_project(id: String, state: State<'_, AppState>) -> Result<(), St
 async fn list_runs(state: State<'_, AppState>) -> Result<Vec<RunHistoryRecord>, String> {
     let store_arc = state.store.clone();
     tokio::task::spawn_blocking(move || {
-        let guard = store_arc.blocking_lock();
+        let guard = store_arc
+            .lock()
+            .map_err(|_| "store lock poisoned".to_string())?;
         let store = guard
             .as_ref()
             .ok_or_else(|| "project store unavailable".to_string())?;
@@ -363,7 +409,6 @@ async fn check_provider_key(provider_id: String) -> Result<bool, String> {
         .map_err(|e| format!("keyring worker failed: {e}"))
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())

@@ -394,7 +394,7 @@ function mockPreview(schema: DatasetSchema, rowCount: number, seed: number): Gen
   const table = schema.tables[0];
   const columns = table.columns.map((c) => c.name);
   const names = [
-    "Elena Vance",
+    "Nora Halvorsen",
     "Marcus Okafor",
     "Sora Takahashi",
     "Priya Patel",
@@ -409,6 +409,7 @@ function mockPreview(schema: DatasetSchema, rowCount: number, seed: number): Gen
     const row: DataRow = [];
     const tier = tiers[Math.floor(rng() * tiers.length)];
     const respMins = Number((8 + rng() * 210).toFixed(1));
+    let rowPerson = names[Math.floor(rng() * names.length)];
     for (const col of table.columns) {
       let val: CellValue = "";
       if (col.generator.kind === "sequence") {
@@ -426,12 +427,12 @@ function mockPreview(schema: DatasetSchema, rowCount: number, seed: number): Gen
           .padStart(8, "0");
         val = `${hex}-9a1e-4d2b-8c3f-${String(100000000000 + i)}`;
       } else if (col.generator.kind === "semantic") {
-        const person = names[Math.floor(rng() * names.length)];
         if (col.generator.field === "email") {
-          const slug = person.toLowerCase().replace(" ", ".");
+          const slug = rowPerson.toLowerCase().replace(" ", ".");
           val = `${slug}${10 + i}@northstar.example`;
         } else if (col.generator.field === "full_name") {
-          val = person;
+          rowPerson = names[Math.floor(rng() * names.length)];
+          val = rowPerson;
         } else {
           val = `${col.generator.field}_${i + 1}`;
         }
@@ -564,8 +565,11 @@ export async function pickExportPath(
   if (!selected) return null;
   const normalized = selected.replace(/\\/g, "/");
   const slash = normalized.lastIndexOf("/");
-  if (slash <= 0) {
+  if (slash < 0) {
     return { directory: ".", filename: normalized };
+  }
+  if (slash === 0) {
+    return { directory: "/", filename: normalized.slice(1) };
   }
   return {
     directory: normalized.slice(0, slash),
@@ -687,9 +691,17 @@ export async function exportSchemaYaml(schema: DatasetSchema): Promise<string> {
 
 export async function importSchemaYaml(yaml: string): Promise<DatasetSchema> {
   if (isTauri()) return tauriInvoke("import_schema_yaml", { yaml });
-  const parsed = JSON.parse(yaml) as DatasetSchema;
-  await validateSchema(parsed);
-  return parsed;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(yaml);
+  } catch {
+    throw new Error("Browser fallback supports JSON schema import only; use the desktop app for YAML.");
+  }
+  if (!parsed || typeof parsed !== "object" || !Array.isArray((parsed as DatasetSchema).tables)) {
+    throw new Error("Invalid schema structure: missing 'tables' array");
+  }
+  await validateSchema(parsed as DatasetSchema);
+  return parsed as DatasetSchema;
 }
 
 export async function saveProject(id: string, schema: DatasetSchema): Promise<SavedProjectSummary> {

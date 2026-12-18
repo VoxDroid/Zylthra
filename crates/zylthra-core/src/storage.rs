@@ -137,6 +137,8 @@ impl ProjectStore {
         }
         let conn =
             Connection::open(&self.db_path).map_err(|e| ZylthraError::Storage(e.to_string()))?;
+        conn.busy_timeout(std::time::Duration::from_secs(5))
+            .map_err(|e| ZylthraError::Storage(e.to_string()))?;
         conn.pragma_update(None, "secure_delete", "ON")
             .map_err(|e| ZylthraError::Storage(e.to_string()))?;
         Ok(conn)
@@ -216,7 +218,12 @@ impl ProjectStore {
                 params![id],
                 |r| r.get(0),
             )
-            .map_err(|e| ZylthraError::Storage(format!("project '{id}' not found: {e}")))?;
+            .map_err(|e| match e {
+                rusqlite::Error::QueryReturnedNoRows => {
+                    ZylthraError::Storage(format!("project '{id}' not found"))
+                }
+                other => ZylthraError::Storage(format!("failed to load project '{id}': {other}")),
+            })?;
         DatasetSchema::from_json(&json)
     }
 
@@ -265,7 +272,7 @@ impl ProjectStore {
             )
             .map_err(|e| ZylthraError::Storage(e.to_string()))?;
         let rows = stmt
-            .query_map(params![limit as i64], |r| {
+            .query_map(params![i64::try_from(limit).unwrap_or(i64::MAX)], |r| {
                 Ok(RunHistoryRecord {
                     id: r.get(0)?,
                     project_name: r.get(1)?,

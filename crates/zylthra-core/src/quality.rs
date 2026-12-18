@@ -51,11 +51,16 @@ pub fn profile_dataset(columns: &[String], rows: &[DataRow]) -> QualityReport {
     let mut duplicate_rows = 0usize;
 
     for row in rows {
-        let key: String = row
-            .iter()
-            .map(|(_, v)| v.as_display_string())
-            .collect::<Vec<_>>()
-            .join("\u{1f}");
+        let mut key = String::new();
+        for (_, v) in row {
+            let s = v.as_display_string();
+            let tag = if v.is_null() { 'N' } else { 'V' };
+            key.push(tag);
+            key.push_str(&s.len().to_string());
+            key.push(':');
+            key.push_str(&s);
+            key.push(';');
+        }
         if !seen_rows.insert(key) {
             duplicate_rows += 1;
         }
@@ -104,11 +109,8 @@ pub fn profile_dataset(columns: &[String], rows: &[DataRow]) -> QualityReport {
             .into_iter()
             .take(5)
             .map(|(value, count)| {
-                let share = if non_null == 0 {
-                    0.0
-                } else {
-                    ((count as f64 / non_null as f64) * 1000.0).round() / 10.0
-                };
+                // pairs is non-empty only when non_null > 0
+                let share = ((count as f64 / non_null as f64) * 1000.0).round() / 10.0;
                 TopValue {
                     value,
                     count,
