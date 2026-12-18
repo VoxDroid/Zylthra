@@ -134,6 +134,20 @@
     onSchemaChange();
   }
 
+  function shortDtype(dt: string): string {
+    const map: Record<string, string> = {
+      string: "str",
+      integer: "int",
+      float: "flt",
+      boolean: "bool",
+      category: "cat",
+      date: "date",
+      datetime: "ts",
+      text: "txt",
+    };
+    return map[dt] ?? dt.slice(0, 4);
+  }
+
   function engineBadgeClass(kind: GeneratorSpec["kind"]): string {
     if (kind === "llm") return "badge-llm";
     if (kind === "computed") return "badge-comp";
@@ -215,7 +229,7 @@
           onclick={() => (selectedIdx = i)}
         >
           <span class="mono col-title">{col.name}</span>
-          <span class="dtype-tag mono">{col.dtype.slice(0, 3)}</span>
+          <span class="dtype-tag mono">{shortDtype(col.dtype)}</span>
         </button>
       {/each}
     </div>
@@ -293,10 +307,10 @@
       <table class="col-table">
         <thead>
           <tr>
-            <th scope="col">Column</th>
-            <th scope="col">Type</th>
-            <th scope="col">Engine</th>
-            <th scope="col">Rule / Prompt</th>
+            <th scope="col" class="name-col">Column</th>
+            <th scope="col" class="type-col">Type</th>
+            <th scope="col" class="engine-col">Engine</th>
+            <th scope="col" class="rule-col">Rule / Prompt</th>
             <th scope="col" class="num-col">Null %</th>
             <th scope="col" class="act-col">Actions</th>
           </tr>
@@ -331,7 +345,7 @@
                   {col.generator.kind}
                 </span>
               </td>
-              <td class="rule-cell mono">{generatorSummary(col.generator)}</td>
+              <td class="rule-cell mono" title={generatorSummary(col.generator)}>{generatorSummary(col.generator)}</td>
               <td class="num-col mono">{col.nullable ? `${Math.round(col.null_rate * 100)}%` : "0%"}</td>
               <td class="act-col">
                 <button
@@ -628,7 +642,7 @@
 
   .studio-grid {
     display: grid;
-    grid-template-columns: 230px minmax(0, 1fr) 316px;
+    grid-template-columns: 256px minmax(0, 1fr) 312px;
     height: 100%;
     min-height: 0;
   }
@@ -729,8 +743,9 @@
   }
 
   .dtype-tag {
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--text-muted);
+    flex-shrink: 0;
   }
 
   .context-bar {
@@ -751,7 +766,7 @@
   }
 
   .rows-field {
-    width: 248px;
+    width: 296px;
   }
 
   .seed-field {
@@ -760,17 +775,20 @@
 
   .row-controls {
     display: flex;
+    align-items: center;
     gap: 6px;
   }
 
   .quick-pills {
     display: flex;
+    align-items: center;
     gap: 3px;
   }
 
   .pill {
-    padding: 4px 6px;
+    padding: 4px 7px;
     font-size: 11px;
+    white-space: nowrap;
   }
 
   .pill.active {
@@ -837,9 +855,21 @@
     background: var(--bg-active);
   }
 
+  .name-col,
+  .name-cell {
+    width: 168px;
+  }
+
+  .type-col {
+    width: 96px;
+  }
+
+  .engine-col {
+    width: 118px;
+  }
+
   .name-cell {
     font-weight: 500;
-    width: 165px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -853,14 +883,18 @@
     white-space: nowrap;
   }
 
-  .num-col {
-    width: 68px;
+  .col-table th.num-col,
+  .col-table td.num-col {
+    width: 76px;
     text-align: right;
+    white-space: nowrap;
   }
 
-  .act-col {
-    width: 78px;
+  .col-table th.act-col,
+  .col-table td.act-col {
+    width: 82px;
     text-align: right;
+    white-space: nowrap;
   }
 
   .dtype-chip,

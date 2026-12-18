@@ -1,7 +1,8 @@
 use chrono::{DateTime, Duration, NaiveDate, Utc};
-use rand::Rng;
+use rand::RngExt;
 use rand_chacha::ChaCha8Rng;
-use rand_distr::{Distribution, Exp, LogNormal, Normal, Poisson, WeightedIndex};
+use rand_distr::weighted::WeightedIndex;
+use rand_distr::{Distribution, Exp, LogNormal, Normal, Poisson};
 
 use crate::error::{Result, ZylthraError};
 use crate::schema::{CellValue, ColumnConstraints, ColumnDtype, DistributionSpec};
@@ -52,7 +53,7 @@ pub fn generate_statistical(
             let v = if *min == *max {
                 *min
             } else {
-                rng.gen_range(*min..=*max)
+                rng.random_range(*min..=*max)
             };
             Ok(numeric_to_cell(v, dtype, constraints, decimals))
         }
@@ -124,7 +125,7 @@ pub fn generate_statistical(
                 ));
             }
             let idx = if weights.is_empty() {
-                rng.gen_range(0..choices.len())
+                rng.random_range(0..choices.len())
             } else {
                 let dist = WeightedIndex::new(weights)
                     .map_err(|e| ZylthraError::SchemaValidation(format!("invalid weights: {e}")))?;
@@ -139,7 +140,7 @@ pub fn generate_statistical(
                 ));
             }
             Ok(CellValue::Bool(
-                rng.gen_bool(true_probability.clamp(0.0, 1.0)),
+                rng.random_bool(true_probability.clamp(0.0, 1.0)),
             ))
         }
         DistributionSpec::DateRange { start, end } => {
@@ -158,7 +159,7 @@ pub fn generate_statistical(
             let offset = if days == 0 {
                 0
             } else {
-                rng.gen_range(0..=days)
+                rng.random_range(0..=days)
             };
             let chosen = s + Duration::days(offset);
             Ok(CellValue::String(chosen.format("%Y-%m-%d").to_string()))
@@ -183,7 +184,7 @@ pub fn generate_statistical(
             let offset = if secs == 0 {
                 0
             } else {
-                rng.gen_range(0..=secs)
+                rng.random_range(0..=secs)
             };
             let chosen = s + Duration::seconds(offset);
             Ok(CellValue::String(chosen.to_rfc3339()))

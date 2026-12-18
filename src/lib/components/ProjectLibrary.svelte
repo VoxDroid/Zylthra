@@ -259,6 +259,7 @@
     font-size: 12px;
   }
 
+  th.act-col,
   .act-col {
     text-align: right;
     white-space: nowrap;
