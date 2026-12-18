@@ -247,9 +247,10 @@ pub async fn validate_endpoint_dns(
     parsed: &Url,
     mode: ExecutionMode,
 ) -> Result<Vec<std::net::SocketAddr>> {
-    let host = parsed
+    let host_raw = parsed
         .host_str()
         .ok_or_else(|| ZylthraError::NetworkPolicy("endpoint URL missing host".into()))?;
+    let host = host_raw.trim_start_matches('[').trim_end_matches(']');
     let port = parsed.port_or_known_default().unwrap_or(443);
     let addrs = tokio::net::lookup_host((host, port)).await.map_err(|e| {
         ZylthraError::NetworkPolicy(format!("DNS resolution failed for '{host}': {e}"))
@@ -316,6 +317,11 @@ pub fn validate_endpoint_url(raw_url: &str, mode: ExecutionMode) -> Result<Url> 
             "remote provider '{host}' must use HTTPS (got '{}')",
             parsed.scheme()
         )));
+    }
+    if parsed.query().is_some() || parsed.fragment().is_some() {
+        return Err(ZylthraError::NetworkPolicy(
+            "endpoint URL must not contain query parameters or fragments".into(),
+        ));
     }
     if !loopback && is_blocked_private_ip(host) {
         return Err(ZylthraError::NetworkPolicy(format!(
@@ -390,6 +396,15 @@ pub fn render_prompt_template(template: &str, row: &HashMap<String, CellValue>) 
 
 /// Detect local Ollama (11434) and LM Studio (1234) servers with a short timeout.
 pub async fn detect_local_runtimes(mode: ExecutionMode) -> Vec<LocalRuntimeStatus> {
+    detect_local_runtimes_at(mode, "http://127.0.0.1:11434", "http://127.0.0.1:1234/v1").await
+}
+
+/// Detect local Ollama and LM Studio runtimes at custom loopback URLs.
+pub async fn detect_local_runtimes_at(
+    mode: ExecutionMode,
+    ollama_url: &str,
+    lmstudio_url: &str,
+) -> Vec<LocalRuntimeStatus> {
     if mode == ExecutionMode::AirGapped {
         return vec![
             LocalRuntimeStatus {
@@ -444,7 +459,11 @@ pub async fn detect_local_runtimes(mode: ExecutionMode) -> Vec<LocalRuntimeStatu
 
     // Probe Ollama
     let t0 = std::time::Instant::now();
-    match client.get("http://127.0.0.1:11434/api/tags").send().await {
+    match client
+        .get(format!("{}/api/tags", ollama_url.trim_end_matches('/')))
+        .send()
+        .await
+    {
         Ok(resp) if resp.status().is_success() => {
             let latency = t0.elapsed().as_millis() as u64;
             let models = resp
@@ -479,7 +498,11 @@ pub async fn detect_local_runtimes(mode: ExecutionMode) -> Vec<LocalRuntimeStatu
 
     // Probe LM Studio
     let t1 = std::time::Instant::now();
-    match client.get("http://127.0.0.1:1234/v1/models").send().await {
+    match client
+        .get(format!("{}/models", lmstudio_url.trim_end_matches('/')))
+        .send()
+        .await
+    {
         Ok(resp) if resp.status().is_success() => {
             let latency = t1.elapsed().as_millis() as u64;
             let models = resp
@@ -533,6 +556,20 @@ pub async fn generate_llm_batch(
     }
 
     let base = validate_endpoint_url(&provider.base_url, mode)?;
+    if let Some(canonical) = built_in_providers()
+        .into_iter()
+        .find(|bp| bp.id == provider.id)
+    {
+        if !canonical.is_local {
+            let canon_url = Url::parse(&canonical.base_url).ok();
+            if canon_url.as_ref().and_then(Url::host_str) != base.host_str() {
+                return Err(ZylthraError::NetworkPolicy(format!(
+                    "built-in provider '{}' cannot be redirected to a different host",
+                    provider.id
+                )));
+            }
+        }
+    }
     let resolved_addrs = validate_endpoint_dns(&base, mode).await?;
     let host = base
         .host_str()

@@ -284,13 +284,20 @@ impl DatasetSchema {
                 "at least one table is required".into(),
             ));
         }
-        if !(0.0..=1.0).contains(&self.defaults.null_rate) {
+        if !self.defaults.null_rate.is_finite() || !(0.0..=1.0).contains(&self.defaults.null_rate) {
             return Err(ZylthraError::SchemaValidation(
                 "default null_rate must be between 0.0 and 1.0".into(),
             ));
         }
 
+        let mut seen_tables = HashSet::new();
         for table in &self.tables {
+            if !seen_tables.insert(table.name.clone()) {
+                return Err(ZylthraError::SchemaValidation(format!(
+                    "duplicate table name '{}'",
+                    table.name
+                )));
+            }
             if table.name.trim().is_empty() {
                 return Err(ZylthraError::SchemaValidation(
                     "table name cannot be empty".into(),
@@ -328,6 +335,12 @@ impl DatasetSchema {
                 if !col.null_rate.is_finite() || !(0.0..=1.0).contains(&col.null_rate) {
                     return Err(ZylthraError::SchemaValidation(format!(
                         "column '{}' null_rate must be between 0.0 and 1.0",
+                        col.name
+                    )));
+                }
+                if !col.nullable && col.null_rate > 0.0 {
+                    return Err(ZylthraError::SchemaValidation(format!(
+                        "column '{}' has null_rate > 0.0 while nullable is false",
                         col.name
                     )));
                 }
@@ -431,7 +444,8 @@ impl DatasetSchema {
                                         col.name
                                     )));
                                 }
-                                if !weights.is_empty() && weights.iter().sum::<f64>() <= 0.0 {
+                                let wsum: f64 = weights.iter().sum();
+                                if !weights.is_empty() && (!wsum.is_finite() || wsum <= 0.0) {
                                     return Err(ZylthraError::SchemaValidation(format!(
                                         "column '{}' weights sum must be > 0",
                                         col.name
@@ -495,7 +509,10 @@ impl DatasetSchema {
                         }
                     }
                     GeneratorSpec::Llm {
-                        prompt, max_tokens, ..
+                        prompt,
+                        max_tokens,
+                        temperature,
+                        ..
                     } => {
                         if prompt.trim().is_empty() {
                             return Err(ZylthraError::SchemaValidation(format!(
@@ -509,6 +526,21 @@ impl DatasetSchema {
                                 col.name
                             )));
                         }
+                        if !temperature.is_finite() || !(0.0..=2.0).contains(temperature) {
+                            return Err(ZylthraError::SchemaValidation(format!(
+                                "LLM column '{}' temperature must be between 0.0 and 2.0",
+                                col.name
+                            )));
+                        }
+                    }
+                    GeneratorSpec::Sequence { pad_width, .. }
+                        if *pad_width > crate::generators::deterministic::MAX_PAD_WIDTH =>
+                    {
+                        return Err(ZylthraError::SchemaValidation(format!(
+                            "column '{}' pad_width ({pad_width}) exceeds max {}",
+                            col.name,
+                            crate::generators::deterministic::MAX_PAD_WIDTH
+                        )));
                     }
                     _ => {}
                 }
@@ -521,6 +553,13 @@ impl DatasetSchema {
                             col.name, dep
                         )));
                     }
+                }
+            }
+            for pk in &table.primary_key {
+                if !seen.contains(pk) {
+                    return Err(ZylthraError::SchemaValidation(format!(
+                        "primary_key references unknown column '{pk}'"
+                    )));
                 }
             }
             // Also verify acyclic DAG
@@ -574,6 +613,7 @@ pub fn migrate_v2_config_json(name: &str, raw_json: &str) -> Result<DatasetSchem
     let val: serde_json::Value = serde_json::from_str(raw_json)?;
     let description = val
         .get("description")
+        .or_else(|| val.get("data_description"))
         .and_then(|v| v.as_str())
         .unwrap_or("Migrated from Zylthra v2")
         .to_string();
@@ -585,6 +625,7 @@ pub fn migrate_v2_config_json(name: &str, raw_json: &str) -> Result<DatasetSchem
                 .and_then(|v| v.as_str())
                 .and_then(|s| s.parse::<u64>().ok())
         })
+        .filter(|&n| n > 0)
         .unwrap_or(100) as usize;
     let temperature = val
         .get("temperature")

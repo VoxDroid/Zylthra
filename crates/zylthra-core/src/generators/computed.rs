@@ -192,6 +192,11 @@ fn tokenize(input: &str) -> Result<Vec<Token>> {
                 let n: f64 = raw
                     .parse()
                     .map_err(|_| ZylthraError::Expression(format!("invalid number '{raw}'")))?;
+                if !n.is_finite() {
+                    return Err(ZylthraError::Expression(format!(
+                        "non-finite number '{raw}'"
+                    )));
+                }
                 tokens.push(Token::Number(n));
             }
             a if a.is_ascii_alphabetic() || a == '_' => {
@@ -496,11 +501,26 @@ fn eval_node(expr: &Expr, row: &HashMap<String, CellValue>) -> Result<CellValue>
             }
         }
         Expr::Binary { op, left, right } => {
+            if matches!(op, BinOp::And) {
+                let l = eval_node(left, row)?;
+                if !to_bool(&l) {
+                    return Ok(CellValue::Bool(false));
+                }
+                let r = eval_node(right, row)?;
+                return Ok(CellValue::Bool(to_bool(&r)));
+            }
+            if matches!(op, BinOp::Or) {
+                let l = eval_node(left, row)?;
+                if to_bool(&l) {
+                    return Ok(CellValue::Bool(true));
+                }
+                let r = eval_node(right, row)?;
+                return Ok(CellValue::Bool(to_bool(&r)));
+            }
             let l = eval_node(left, row)?;
             let r = eval_node(right, row)?;
             match op {
-                BinOp::And => Ok(CellValue::Bool(to_bool(&l) && to_bool(&r))),
-                BinOp::Or => Ok(CellValue::Bool(to_bool(&l) || to_bool(&r))),
+                BinOp::And | BinOp::Or => unreachable!(),
                 BinOp::Eq => Ok(CellValue::Bool(values_equal(&l, &r))),
                 BinOp::Ne => Ok(CellValue::Bool(!values_equal(&l, &r))),
                 BinOp::Lt => Ok(CellValue::Bool(
@@ -539,10 +559,11 @@ fn eval_node(expr: &Expr, row: &HashMap<String, CellValue>) -> Result<CellValue>
                     .as_f64()
                     .zip(r.as_f64())
                     .and_then(|(a, b)| {
-                        if b.abs() < f64::EPSILON {
+                        if b == 0.0 || !b.is_finite() {
                             None
                         } else {
-                            Some(CellValue::Float(a / b))
+                            let res = a / b;
+                            res.is_finite().then_some(CellValue::Float(res))
                         }
                     })
                     .unwrap_or(CellValue::Null)),
@@ -550,10 +571,11 @@ fn eval_node(expr: &Expr, row: &HashMap<String, CellValue>) -> Result<CellValue>
                     .as_f64()
                     .zip(r.as_f64())
                     .and_then(|(a, b)| {
-                        if b.abs() < f64::EPSILON {
+                        if b == 0.0 || !b.is_finite() {
                             None
                         } else {
-                            Some(CellValue::Float(a % b))
+                            let res = a % b;
+                            res.is_finite().then_some(CellValue::Float(res))
                         }
                     })
                     .unwrap_or(CellValue::Null)),

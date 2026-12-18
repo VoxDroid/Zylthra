@@ -52,7 +52,7 @@ pub fn generate_from_pattern(pattern: &str, rng: &mut ChaCha8Rng) -> Result<Stri
 
 fn emit(node: &Node, rng: &mut ChaCha8Rng, out: &mut String, steps: &mut usize) -> Result<()> {
     *steps += 1;
-    if *steps > MAX_EMIT_STEPS || out.len() > MAX_OUTPUT_LEN {
+    if *steps > MAX_EMIT_STEPS || out.chars().count() > MAX_OUTPUT_LEN {
         return Err(ZylthraError::Pattern(format!(
             "pattern expansion exceeded safety bound ({MAX_OUTPUT_LEN} chars)"
         )));
@@ -95,7 +95,7 @@ fn parse_pattern(pattern: &str) -> Result<Node> {
             "regex pattern cannot be empty".into(),
         ));
     }
-    if pattern.len() > MAX_PATTERN_LEN {
+    if pattern.chars().count() > MAX_PATTERN_LEN {
         return Err(ZylthraError::Pattern(format!(
             "regex pattern exceeds {MAX_PATTERN_LEN} characters"
         )));
@@ -158,10 +158,11 @@ fn parse_atom(chars: &[char], pos: &mut usize, depth: usize) -> Result<Node> {
     match ch {
         '(' => {
             *pos += 1;
-            // Reject lookarounds (?= / (?! / (?<
-            if *pos + 1 < chars.len() && chars[*pos] == '?' && chars[*pos + 1] != ':' {
+            // Reject lookarounds and unsupported group flags (?= / (?! / (?< / (?
+            if *pos < chars.len() && chars[*pos] == '?' && chars.get(*pos + 1) != Some(&':') {
                 return Err(ZylthraError::Pattern(
-                    "lookarounds are not supported in bounded regex synthesis".into(),
+                    "lookarounds and inline flags are not supported in bounded regex synthesis"
+                        .into(),
                 ));
             }
             if *pos + 1 < chars.len() && chars[*pos] == '?' && chars[*pos + 1] == ':' {

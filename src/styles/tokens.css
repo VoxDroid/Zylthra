@@ -1,17 +1,17 @@
 /* Zylthra v3 — Bespoke Utilitarian Studio Design System
- * Zero AI slop: hairline structural borders, crisp typography, tabular metrics,
+ * Hairline structural borders, crisp typography, tabular metrics,
  * and three WCAG-AA verified studio themes (Graphite, Paper, Nordic).
  */
 
 :root,
 [data-theme="graphite"] {
-  --bg-canvas: #0e1014;
-  --bg-surface: #15181f;
-  --bg-elevated: #1c2029;
-  --bg-hover: #232834;
-  --bg-active: #273145;
-  --border-hairline: #2c3342;
-  --border-strong: #434d63;
+  --bg-canvas: #111113;
+  --bg-surface: #18181b;
+  --bg-elevated: #202024;
+  --bg-hover: #27272c;
+  --bg-active: #1f2532;
+  --border-hairline: #2f2f37;
+  --border-strong: #464652;
 
   --text-primary: #ecf0f7;
   --text-secondary: #b8c1d1;
@@ -30,7 +30,7 @@
   --status-err: #f87171;
   --status-err-bg: rgba(239, 68, 68, 0.15);
 
-  --badge-local-fg: #60a5fa;
+  --badge-local-fg: #93c5fd;
   --badge-local-bg: rgba(59, 130, 246, 0.15);
   --badge-llm-fg: #34d399;
   --badge-llm-bg: rgba(52, 211, 153, 0.15);
@@ -39,13 +39,13 @@
 }
 
 [data-theme="paper"] {
-  --bg-canvas: #f4f6f9;
-  --bg-surface: #ffffff;
-  --bg-elevated: #eef1f6;
-  --bg-hover: #e5e9f1;
-  --bg-active: #dce8fc;
-  --border-hairline: #c7d0de;
-  --border-strong: #94a3b8;
+  --bg-canvas: #f5f4f0;
+  --bg-surface: #fcfbf9;
+  --bg-elevated: #efede6;
+  --bg-hover: #e6e3da;
+  --bg-active: #dce6f7;
+  --border-hairline: #d4d0c5;
+  --border-strong: #a39e90;
 
   --text-primary: #111622;
   --text-secondary: #334155;
@@ -73,11 +73,11 @@
 }
 
 [data-theme="nordic"] {
-  --bg-canvas: #12161d;
-  --bg-surface: #181e27;
-  --bg-elevated: #202835;
-  --bg-hover: #283242;
-  --bg-active: #24384a;
+  --bg-canvas: #151c26;
+  --bg-surface: #1d2736;
+  --bg-elevated: #243144;
+  --bg-hover: #2c3c52;
+  --bg-active: #21374d;
   --border-hairline: #313e52;
   --border-strong: #475973;
 
@@ -242,7 +242,7 @@ textarea:hover:not(:disabled) {
 }
 
 .section-label {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;

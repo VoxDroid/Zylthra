@@ -42,18 +42,20 @@ impl From<CliFormat> for ExportFormat {
     }
 }
 
-fn infer_format(path: &Path) -> ExportFormat {
+fn infer_format(path: &Path) -> Result<ExportFormat> {
     match path
         .extension()
         .and_then(|s| s.to_str())
         .map(|s| s.to_ascii_lowercase())
         .as_deref()
     {
-        Some("jsonl") | Some("ndjson") => ExportFormat::Jsonl,
-        Some("json") => ExportFormat::Json,
-        Some("sql") => ExportFormat::Sql,
-        Some("sqlite") | Some("db") => ExportFormat::Sqlite,
-        _ => ExportFormat::Csv,
+        Some("csv") => Ok(ExportFormat::Csv),
+        Some("jsonl") | Some("ndjson") => Ok(ExportFormat::Jsonl),
+        Some("json") => Ok(ExportFormat::Json),
+        Some("sql") => Ok(ExportFormat::Sql),
+        Some("sqlite") | Some("db") => Ok(ExportFormat::Sqlite),
+        Some(other) => bail!("unrecognized output extension '.{other}' (pass --format explicitly)"),
+        None => bail!("output path has no extension (pass --format explicitly)"),
     }
 }
 
@@ -102,6 +104,15 @@ enum Commands {
         /// Optional directory for atomic JSONL checkpointing and crash-safe resume
         #[arg(long)]
         checkpoint_dir: Option<PathBuf>,
+        /// Suppress progress output on stderr
+        #[arg(short, long)]
+        quiet: bool,
+        /// Write JSON quality report to the given path
+        #[arg(long)]
+        quality_report: Option<PathBuf>,
+        /// Override provider model identifier
+        #[arg(long)]
+        model: Option<String>,
     },
 }
 
@@ -177,6 +188,9 @@ async fn main() -> Result<()> {
             provider,
             offline,
             checkpoint_dir,
+            quiet,
+            quality_report,
+            model,
         } => {
             let s = load_schema(&schema)?;
             let row_count = rows.unwrap_or(s.defaults.row_count);
@@ -186,19 +200,28 @@ async fn main() -> Result<()> {
             let run_seed = seed.unwrap_or(s.defaults.seed);
             let table_name = s.primary_table()?.name.clone();
 
+            let provider_key = provider.to_ascii_lowercase();
             let providers = built_in_providers();
-            let prov = providers
+            let mut prov = providers
                 .into_iter()
-                .find(|p| p.id == provider)
-                .ok_or_else(|| anyhow::anyhow!("unknown provider '{provider}'"))?;
+                .find(|p| p.id == provider_key)
+                .ok_or_else(|| anyhow::anyhow!("unknown provider '{provider}' (valid: offline, ollama, lmstudio, openai, anthropic, gemini, openrouter, groq)"))?;
+            if let Some(m) = model {
+                if !m.trim().is_empty() {
+                    prov.model = m.trim().to_string();
+                }
+            }
 
-            if s.has_llm_columns() && provider == "offline" && !offline {
+            if s.has_llm_columns() && provider_key == "offline" && !offline {
                 bail!(
                     "schema contains LLM columns: pass --provider <ollama|lmstudio|openai|anthropic|gemini|openrouter|groq> or pass --offline to emit deterministic placeholders"
                 );
             }
 
-            let result = if offline || provider == "offline" || !s.has_llm_columns() {
+            let result = if offline || provider_key == "offline" || !s.has_llm_columns() {
+                if checkpoint_dir.is_some() && !quiet {
+                    eprintln!("note: --checkpoint-dir is only used for hybrid/LLM runs; running offline in-memory");
+                }
                 generate_offline(&s, row_count, run_seed)?
             } else {
                 let mode = if prov.is_local {
@@ -218,18 +241,21 @@ async fn main() -> Result<()> {
                     cancel,
                     checkpoint_dir.as_deref(),
                     |ev| {
-                        eprintln!(
-                            "{}: {}/{} rows ({:.0} rows/s)",
-                            ev.status, ev.completed_rows, ev.total_rows, ev.rows_per_sec
-                        );
+                        if !quiet {
+                            eprintln!(
+                                "{}: {}/{} rows ({:.0} rows/s)",
+                                ev.status, ev.completed_rows, ev.total_rows, ev.rows_per_sec
+                            );
+                        }
                     },
                 )
                 .await?
             };
 
-            let export_format = format
-                .map(ExportFormat::from)
-                .unwrap_or_else(|| infer_format(&output));
+            let export_format = match format {
+                Some(f) => ExportFormat::from(f),
+                None => infer_format(&output)?,
+            };
             let bytes = export_dataset(
                 &output,
                 &result.columns,
@@ -240,6 +266,10 @@ async fn main() -> Result<()> {
                     neutralize_csv_formulas: true,
                 },
             )?;
+            if let Some(qpath) = quality_report {
+                let qjson = serde_json::to_string_pretty(&result.quality)?;
+                write_bytes_atomic(&qpath, qjson.as_bytes())?;
+            }
             println!(
                 "Generated {} rows in {}ms ({:.1} rows/s) -> {} ({} bytes)",
                 result.rows.len(),

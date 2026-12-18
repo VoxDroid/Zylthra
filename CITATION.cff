@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "Zylthra: Offline-First Hybrid Synthetic Dataset Studio & CLI"
+message: "If you use Zylthra in your research or engineering workflows, please cite it using this metadata."
+type: software
+authors:
+  - name: "Izeno (VoxDroid)"
+    email: "izeno.contact@gmail.com"
+repository-code: "https://github.com/VoxDroid/Zylthra"
+url: "https://voxdroid.github.io/Zylthra/"
+license: MIT
+version: "3.0.0"
+date-released: "2026-12-17"
