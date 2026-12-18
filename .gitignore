@@ -1,67 +1,33 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
+# Rust / Cargo
+/target/
+src-tauri/target/
+**/*.rs.bk
 
-# OSX useful to ignore
-*.DS_Store
-.AppleDouble
-.LSOverride
-
-# Thumbnails
-._*
-
-# Files that might appear in the root of a volume
-.DocumentRevisions-V100
-.fseventsd
-.Spotlight-V100
-.TemporaryItems
-.Trashes
-.VolumeIcon.icns
-.com.apple.timemachine.donotpresent
-
-# Directories potentially created on remote AFP share
-.AppleDB
-.AppleDesktop
-Network Trash Folder
-Temporary Items
-.apdisk
-
-# C extensions
-*.so
-
-# Distribution / packaging
-.Python
-env/
-build/
-develop-eggs/
+# Node / Frontend
+node_modules/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-*.dist-info/
-*.egg-info/
-.installed.cfg
-*.egg
+.svelte-kit/
+*.tsbuildinfo
+*.local
 
-# IntelliJ Idea family of suites
-.idea
-*.iml
-## File-based project format:
-*.ipr
-*.iws
-## mpeltonen/sbt-idea plugin
-.idea_modules/
+# Local runtime data & checkpoints
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.jsonl.checkpoint
 
-# Briefcase log files
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
 logs/
-
-
-# Zylthra
-/.app
-voxgen
+*.log
+target/
+src-tauri/gen/schemas/
+.env
+.env.*
+coverage/

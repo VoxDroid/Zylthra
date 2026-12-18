@@ -1,0 +1,264 @@
+/* Zylthra v3 — Bespoke Utilitarian Studio Design System
+ * Zero AI slop: hairline structural borders, crisp typography, tabular metrics,
+ * and three WCAG-AA verified studio themes (Graphite, Paper, Nordic).
+ */
+
+:root,
+[data-theme="graphite"] {
+  --bg-canvas: #0e1014;
+  --bg-surface: #15181f;
+  --bg-elevated: #1c2029;
+  --bg-hover: #232834;
+  --bg-active: #273145;
+  --border-hairline: #2c3342;
+  --border-strong: #434d63;
+
+  --text-primary: #ecf0f7;
+  --text-secondary: #b8c1d1;
+  --text-muted: #9aa5b8;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-fg: #ffffff;
+  --accent-text: #60a5fa;
+  --accent-subtle: rgba(37, 99, 235, 0.18);
+
+  --status-ok: #4ade80;
+  --status-ok-bg: rgba(34, 197, 94, 0.14);
+  --status-warn: #facc15;
+  --status-warn-bg: rgba(234, 179, 8, 0.14);
+  --status-err: #f87171;
+  --status-err-bg: rgba(239, 68, 68, 0.15);
+
+  --badge-local-fg: #60a5fa;
+  --badge-local-bg: rgba(59, 130, 246, 0.15);
+  --badge-llm-fg: #34d399;
+  --badge-llm-bg: rgba(52, 211, 153, 0.15);
+  --badge-comp-fg: #fbbf24;
+  --badge-comp-bg: rgba(251, 191, 36, 0.15);
+}
+
+[data-theme="paper"] {
+  --bg-canvas: #f4f6f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef1f6;
+  --bg-hover: #e5e9f1;
+  --bg-active: #dce8fc;
+  --border-hairline: #c7d0de;
+  --border-strong: #94a3b8;
+
+  --text-primary: #111622;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-fg: #ffffff;
+  --accent-text: #1d4ed8;
+  --accent-subtle: rgba(29, 78, 216, 0.1);
+
+  --status-ok: #166534;
+  --status-ok-bg: rgba(22, 101, 52, 0.1);
+  --status-warn: #854d0e;
+  --status-warn-bg: rgba(133, 77, 14, 0.12);
+  --status-err: #991b1b;
+  --status-err-bg: rgba(153, 27, 27, 0.1);
+
+  --badge-local-fg: #1d4ed8;
+  --badge-local-bg: rgba(29, 78, 216, 0.1);
+  --badge-llm-fg: #065f46;
+  --badge-llm-bg: rgba(6, 95, 70, 0.1);
+  --badge-comp-fg: #92400e;
+  --badge-comp-bg: rgba(146, 64, 14, 0.11);
+}
+
+[data-theme="nordic"] {
+  --bg-canvas: #12161d;
+  --bg-surface: #181e27;
+  --bg-elevated: #202835;
+  --bg-hover: #283242;
+  --bg-active: #24384a;
+  --border-hairline: #313e52;
+  --border-strong: #475973;
+
+  --text-primary: #eaf1f8;
+  --text-secondary: #b4c3d4;
+  --text-muted: #9bb0c6;
+
+  --accent: #0369a1;
+  --accent-hover: #075985;
+  --accent-fg: #ffffff;
+  --accent-text: #38bdf8;
+  --accent-subtle: rgba(3, 105, 161, 0.22);
+
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(52, 211, 153, 0.14);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.14);
+  --status-err: #f87171;
+  --status-err-bg: rgba(248, 113, 113, 0.15);
+
+  --badge-local-fg: #38bdf8;
+  --badge-local-bg: rgba(56, 189, 248, 0.15);
+  --badge-llm-fg: #34d399;
+  --badge-llm-bg: rgba(52, 211, 153, 0.15);
+  --badge-comp-fg: #fbbf24;
+  --badge-comp-bg: rgba(251, 191, 36, 0.15);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  border-radius: 5px;
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 1px;
+}
+
+button.primary:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 500;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+button.ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-hairline);
+}
+
+button.danger {
+  color: var(--status-err);
+  border-color: var(--border-hairline);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--status-err-bg);
+  border-color: var(--status-err);
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 5px 8px;
+  width: 100%;
+  transition: border-color 120ms ease;
+}
+
+input:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--accent-text);
+}
+
+.section-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}

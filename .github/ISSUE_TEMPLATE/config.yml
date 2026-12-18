@@ -2,10 +2,10 @@ blank_issues_enabled: false
 contact_links:
   - name: General Discussion
     url: https://github.com/VoxDroid/Zylthra/discussions
-    about: For ideas, questions, or feedback, please use the Discussions tab.
+    about: For ideas, schema recipes, or questions, please use GitHub Discussions.
   - name: Support Resources
     url: https://github.com/VoxDroid/Zylthra/blob/main/SUPPORT.md
-    about: Check the Support page for common issues and solutions.
-  - name: Security Contact
-    url: mailto:izeno.contact@gmail.com
-    about: For sensitive security issues, please email us directly instead of opening a public issue.
+    about: Check the Support guide for v3 migration, CLI usage, and common questions.
+  - name: Security Advisories (Private)
+    url: https://github.com/VoxDroid/Zylthra/security/advisories/new
+    about: Report vulnerabilities privately via GitHub Security Advisories (or email izeno.contact@gmail.com).

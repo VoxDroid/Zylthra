@@ -1,117 +1,53 @@
 # Contributing to Zylthra
 
-Thank you for your interest in contributing to Zylthra! We welcome contributions from the community to help improve this tool for generating synthetic datasets using the DataLLM API. Whether you’re fixing bugs, adding features, or improving documentation, your efforts are greatly appreciated.
+Thank you for helping build **Zylthra**! All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Table of Contents
-- [Community Guidelines](#community-guidelines)
-- [How to Contribute](#how-to-contribute)
-  - [Follow the Code of Conduct](#follow-the-code-of-conduct)
-  - [Check Existing Issues](#check-existing-issues-and-discussions)
-  - [Fork and Clone](#fork-and-clone-the-repository)
-  - [Development Environment](#set-up-your-development-environment)
-  - [Making Changes](#make-your-changes)
-  - [Testing](#test-your-changes)
-  - [Submitting a Pull Request](#push-and-submit-a-pull-request)
-- [Coding Standards](#coding-standards)
-- [Reporting Bugs](#reporting-bugs)
-- [Suggesting Features](#suggesting-features)
-- [Reporting Security Issues](#reporting-security-issues)
-- [Getting Help](#getting-help)
+## Architecture Overview
 
-## Community Guidelines
-To maintain a safe and productive environment, please adhere to the following rules:
-- **No Spam or Unverified Links**: Do not post links to unverified or external tools, as they may pose security risks. Such actions will be considered spam and may lead to removal of comments, temporary or permanent bans, or reporting to GitHub.
-- **Provide Constructive Feedback**: When reporting issues, include detailed information, reproducible steps, or code samples. Avoid vague or promotional content.
-- **Respect Intellectual Property**: Contributions must comply with the terms of service of [data.mostly.ai](https://data.mostly.ai), as outlined in our [README](README.md).
-- **Respect the Community**: Be respectful in all interactions.
+Zylthra v3 is a MIT-licensed **Tauri v2** workspace:
 
-Violations of these guidelines may result in warnings, removal of comments, temporary or permanent bans from contributing, or reporting to GitHub for further action. If you notice violations, report them to [izeno.contact@gmail.com](mailto:izeno.contact@gmail.com) or open a private issue labeled "Code of Conduct Violation."
+- `crates/zylthra-core` — Pure Rust synthetic data engine (generators, DAG planner, hybrid LLM providers, `NetworkPolicyGuard`, OS keyring secrets, atomic exporters, quality profiler, SQLite store, v2 migration).
+- `crates/zylthra-cli` — Headless CLI binary (`zylthra templates | validate | generate | migrate-v2`).
+- `src-tauri/` — Tauri v2 desktop shell, IPC command bridge, strict CSP, and least-privilege capabilities.
+- `src/` — Svelte 5 + TypeScript + Vite studio UI with 3 WCAG-AA themes (`graphite`, `paper`, `nordic`) and Blender-authored 2D smooth-outline icons.
+- `assets/blender/generate_2d_icons.py` — Reproducible headless Blender 2D outline icon generator for the app icon and in-app SVG/PNG icon set.
 
-These guidelines are also referenced in our issue templates and pinned in the Issues tab for easy access.
+## Prerequisites
 
-## How to Contribute
+- **Rust** `1.94+` (`rustfmt`, `clippy`)
+- **Node.js** `20+` and `npm`
+- **Linux system libraries** (for Tauri v2 desktop builds): `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`, `libssl-dev`, `libayatana-appindicator3-dev`, `libxdo-dev`, `patchelf`, `pkg-config`
+- **Blender** `3.4+` (only required when regenerating 2D outline icons via `assets/blender/generate_2d_icons.py`)
 
-### Follow the Code of Conduct
-All contributors are expected to adhere to our [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md). By contributing, you agree that your contributions will be licensed under the project’s [MIT License](LICENSE).
+## Local Development
 
-### Check Existing Issues and Discussions
-Before starting work, check the [Issues page](https://github.com/VoxDroid/Zylthra/issues) and [Discussions tab](https://github.com/VoxDroid/Zylthra/discussions) to see if your idea or bug has already been reported. If not, open an issue using the appropriate template:
-- [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml)
-- [Feature Request](.github/ISSUE_TEMPLATE/feature_request.yml)
-- [Support Question](.github/ISSUE_TEMPLATE/support_question.yml)
-- [Documentation Issue](.github/ISSUE_TEMPLATE/documentation_issue.yml)
-- [Security Report](.github/ISSUE_TEMPLATE/security_report.yml)
+```bash
+# Install frontend dependencies
+npm ci
 
-### Fork and Clone the Repository
-1. Fork the repository by clicking the "Fork" button on the [Zylthra GitHub page](https://github.com/VoxDroid/Zylthra).
-2. Clone your fork to your local machine:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/Zylthra.git
-   cd Zylthra
-   ```
+# Run frontend typecheck, unit tests, and build
+npm run check
+npm test
+npm run build
 
-### Development Environment
-1. Ensure you have **Python 3.9+** installed.
-2. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Test the app locally to ensure it runs:
-   ```bash
-   python zylthra.py
-   ```
+# Run Rust formatting, lints, and workspace tests
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 
-### Making Changes
-- Write clean, readable code following Python best practices (e.g., [PEP 8](https://www.python.org/dev/peps/pep-0008/)).
-- If adding a new feature, ensure it aligns with the project’s goals (e.g., enhancing dataset generation, improving the UI, or adding support for new data types).
-- If fixing a bug, include a clear description of the issue and how your changes address it.
-- Update documentation (e.g., `README.md`, `SUPPORT.md`, in-app Help tab) if your changes affect usage or installation.
+# Run the standalone CLI
+cargo run -p zylthra-cli -- templates
+```
 
-### Testing
-- Test your changes thoroughly on your local machine across supported platforms (Windows, macOS, Linux) if possible.
-- Ensure the app works as expected (e.g., generating datasets, saving configurations, UI functionality).
-- Verify that your changes don’t break existing features or introduce new bugs.
+## Regenerating 2D Outline Icons (Headless Blender)
 
-### Push and Submit a Pull Request
-1. Push your branch to your fork:
-   ```bash
-   git push origin feature/add-new-feature
-   ```
-2. Go to the [Zylthra GitHub page](https://github.com/VoxDroid/Zylthra) and click "New Pull Request."
-3. Select your branch and submit the pull request using the [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md). Include:
-   - A detailed description of your changes and why they are needed.
-   - Links to any issues addressed (e.g., `Fixes #123`).
-   - Screenshots or logs, if applicable (e.g., for UI changes).
-4. Respond to feedback from maintainers, making updates to your branch as needed.
+```bash
+blender --background --python assets/blender/generate_2d_icons.py
+```
 
-## Coding Standards
-- Follow [PEP 8](https://www.python.org/dev/peps/pep-0008/) for Python code style (e.g., 4-space indentation, 79-character line length).
-- Use descriptive variable and function names (e.g., `generate_dataset` instead of `gd`).
-- Add comments for complex logic to improve readability.
-- Ensure compatibility with Python 3.9+ and PyQt6.
-- Avoid hardcoding values; use constants or configuration files where appropriate.
+## Pull Request Guidelines
 
-## Reporting Bugs
-If you find a bug but aren’t ready to fix it, open an issue using the [Bug Report template](.github/ISSUE_TEMPLATE/bug_report.yml) on the [Issues page](https://github.com/VoxDroid/Zylthra/issues) with:
-- A clear description of the bug.
-- Steps to reproduce the issue.
-- Expected behavior vs. actual behavior.
-- Screenshots or logs, if applicable.
-- Your operating system, Python version, and Zylthra version.
-
-## Suggesting Features
-To suggest a new feature, use the [Feature Request template](.github/ISSUE_TEMPLATE/feature_request.yml) on the [Issues page](https://github.com/VoxDroid/Zylthra/issues) or start a thread in the [Discussions tab](https://github.com/VoxDroid/Zylthra/discussions). Include:
-- A description of the feature and why it would be useful.
-- Any potential challenges or considerations.
-- Examples or mockups, if applicable.
-
-## Reporting Security Issues
-If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) by:
-- Emailing [izeno.contact@gmail.com](mailto:izeno.contact@gmail.com) with details.
-- Using the [Security Report template](.github/ISSUE_TEMPLATE/security_report.yml) only if public disclosure is acceptable.
-- Opening a private issue labeled "Security Violation" for sensitive matters.
-
-## Getting Help
-If you need help with contributing, check the [Support page](SUPPORT.md) for resources or ask a question in the [Discussions tab](https://github.com/VoxDroid/Zylthra/discussions).
-
-Thank you for contributing to Zylthra!
+1. Branch from `main` using a descriptive branch name (`feat/...`, `fix/...`, `docs/...`).
+2. Keep changes focused and add unit/integration tests for any new generator, exporter, IPC command, or UI behavior.
+3. Never commit secrets, API keys, or local `.db` / checkpoint files.
+4. Ensure all CI gates (`npm run check`, `npm test`, `npm run build`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`) pass before opening a PR.

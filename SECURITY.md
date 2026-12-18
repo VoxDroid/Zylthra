@@ -2,47 +2,32 @@
 
 ## Supported Versions
 
-Zylthra is actively maintained, and security updates are provided for the latest release (currently v2.1.0). We recommend using the most recent version to ensure you have the latest security fixes.
+| Version | Supported |
+| ------- | --------- |
+| 3.x     | Yes       |
+| 2.x (legacy Python/PyQt6) | No (EOL — migrate to v3.0.0) |
 
-| Version   | Supported          |
-|-----------|--------------------|
-| v2.1.0    | ✅                 |
-| < v2.1.0  | ❌ (Please upgrade)|
+## Security Architecture
+
+Zylthra v3 is designed to be **offline-first** and **zero-secret on disk**:
+
+- **Air-Gapped by Default**: `NetworkPolicyGuard` defaults to `AirGapped` and blocks all outbound HTTP requests unless you explicitly enable `LocalOnly` (loopback `127.0.0.1` / `::1` / `localhost` for Ollama or LM Studio) or `CloudEnabled` (HTTPS-only with private-IP SSRF protection).
+- **OS Keyring Secret Storage**: Provider API keys are stored exclusively in your operating system keyring (or read from process environment variables) and are never written to SQLite, YAML/JSON schemas, checkpoints, or logs.
+- **Strict Tauri v2 CSP & Capabilities**: The desktop shell enforces a strict Content Security Policy (`default-src 'self'`) and least-privilege capability grants.
+- **Safe Exports & Sandboxed Expressions**: CSV exports neutralize spreadsheet formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`) by default, filenames are sanitized against path traversal, and computed column expressions run in a pure AST sandbox without shell or filesystem access.
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in Zylthra, we encourage responsible disclosure to protect our users. We take security seriously and appreciate your help in keeping the project safe.
+Please **do not** report security vulnerabilities through public GitHub issues.
 
-### How to Report
-- **Preferred Method**: Email the maintainers at [izeno.contact@gmail.com](mailto:izeno.contact@gmail.com) with a detailed description of the vulnerability. Please include:
-  - A clear explanation of the issue (e.g., potential data leak, injection vulnerability).
-  - Steps to reproduce the issue, if known.
-  - The potential impact (e.g., unauthorized access, data exposure).
-  - Any suggested mitigations, if applicable.
-- **Alternative**: Use the [Security Report issue template](.github/ISSUE_TEMPLATE/security_report.yml) on our [Issues page](https://github.com/VoxDroid/Zylthra/issues). However, we strongly recommend private reporting via email to avoid public disclosure before a fix is available.
-- **Sensitive Matters**: For highly sensitive issues, you may open a private issue labeled "Security Violation" on the [Issues page](https://github.com/VoxDroid/Zylthra/issues), visible only to maintainers.
+Use one of the following private channels:
 
-### What to Expect
-- **Acknowledgment**: We will acknowledge your report within 48 hours.
-- **Investigation**: We will investigate and validate the issue within 7 days, prioritizing critical vulnerabilities.
-- **Resolution**: If confirmed, we will develop and release a fix as soon as possible, typically within 14 days for critical issues. We will keep you updated on progress.
-- **Disclosure**: We will coordinate with you on public disclosure after a fix is deployed, if necessary.
-- **Credit**: With your permission, we will credit you in release notes or a security advisory for your responsible disclosure.
+1. **GitHub Private Vulnerability Reporting** (preferred): Open a private advisory via the repository's **Security -> Advisories -> Report a vulnerability** page.
+2. **Direct Email**: Send details to `izeno.contact@gmail.com` with the subject `[SECURITY] Zylthra: <short summary>`.
 
-### Guidelines
-- **Responsible Disclosure**: Do not publicly share details of the vulnerability until we have addressed it.
-- **No Exploitation**: Avoid exploiting vulnerabilities in ways that harm users or the project (e.g., unauthorized data access or disruption).
-- **Ethical Use**: Use Zylthra in compliance with the terms of service of [data.mostly.ai](https://data.mostly.ai) and respect the intellectual property rights of dataset creators, as outlined in our [README](README.md).
-- **Follow Community Standards**: Adhere to our [Contributing Guidelines](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md). Do not include unverified links or promotional content in reports, as they will be considered spam and may lead to restrictions.
+Include:
+- Affected version and platform (OS / architecture)
+- Minimal reproduction steps or proof-of-concept schema
+- Expected vs. actual security impact
 
-## Security Best Practices
-To use Zylbigintthra securely:
-- Always use the latest version (check [Releases](https://github.com/VoxDroid/Zylthra/releases)).
-- Keep your Python environment (3.9+) and dependencies (`requirements.txt`) up to date.
-- Run Zylthra in a secure environment, avoiding untrusted networks or exposed API keys.
-- Comply with the ethical use guidelines in our [README](README.md) to respect data.mostly.ai’s terms and avoid legal risks.
-
-## Contact
-For security-related questions or follow-ups, email [izeno.contact@gmail.com](mailto:izeno.contact@gmail.com) or open a private issue labeled "Security Violation."
-
-Thank you for helping keep Zylthra and its community safe!
+We aim to acknowledge reports within 48 hours and provide a coordinated remediation timeline within 7 days.
