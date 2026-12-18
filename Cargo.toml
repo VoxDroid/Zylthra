@@ -34,7 +34,7 @@ url = "2"
 sha2 = "0.10"
 hex = "0.4"
 directories = "5"
-keyring = "3"
+keyring = "4"
 clap = { version = "4", features = ["derive"] }
 tracing = "0.1"
 wiremock = "0.6"
